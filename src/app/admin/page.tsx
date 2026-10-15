@@ -19,6 +19,7 @@ interface Persona {
 
 const CARGOS = [
   'CONTRATISTAS DE ADMINISTRACION',
+  'SUPERVISOR',
   '5 - 6', '6 - 6', 'CARTON C', 'GUACANDA',
   'TERCERA', 'ROZO', '2 - 10', 'MAYORISTA', 'GUABINAS', 'BOLIVAR', 'REMESAS',
 ];
@@ -35,6 +36,7 @@ const formVacio = (): Omit<Persona, 'id'> => ({
 
 const cargoColor: Record<string, string> = {
   'CONTRATISTAS DE ADMINISTRACION': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  'SUPERVISOR': 'bg-purple-50 text-purple-700 border-purple-200',
   '5 - 6': 'bg-blue-50 text-blue-700 border-blue-200',
   '6 - 6': 'bg-violet-50 text-violet-700 border-violet-200',
   'CARTON C': 'bg-orange-50 text-orange-700 border-orange-200',

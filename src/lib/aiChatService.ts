@@ -1025,7 +1025,7 @@ async function processFundamigaQuery(query: string, context?: ChatContext): Prom
   }
 
   const cargosFiltroList = [
-    'CONTRATISTAS DE ADMINISTRACION', '5 - 6', '6 - 6', 'CARTON C', 'GUACANDA',
+    'CONTRATISTAS DE ADMINISTRACION', 'SUPERVISOR', '5 - 6', '6 - 6', 'CARTON C', 'GUACANDA',
     'TERCERA', 'ROZO', '2 - 10', 'MAYORISTA', 'GUABINAS', 'BOLIVAR', 'REMESAS'
   ];
 
@@ -1095,7 +1095,7 @@ async function processFundamigaQuery(query: string, context?: ChatContext): Prom
     const cedulaExtraida = matchCedula ? matchCedula[1] : '';
 
     const cargosDisponiblesCrear = [
-      'CONTRATISTAS DE ADMINISTRACION', '5 - 6', '6 - 6', 'CARTON C', 'GUACANDA',
+      'CONTRATISTAS DE ADMINISTRACION', 'SUPERVISOR', '5 - 6', '6 - 6', 'CARTON C', 'GUACANDA',
       'TERCERA', 'ROZO', '2 - 10', 'MAYORISTA', 'GUABINAS', 'BOLIVAR', 'REMESAS'
     ];
     const cargoMatch = cargosDisponiblesCrear.find(c => q.includes(c.toLowerCase()));
@@ -3561,7 +3561,7 @@ async function processFundamigaQuery(query: string, context?: ChatContext): Prom
   }
 
   const cargosDisponibles = [
-    'CONTRATISTAS DE ADMINISTRACION', '5 - 6', '6 - 6', 'CARTON C', 'GUACANDA',
+    'CONTRATISTAS DE ADMINISTRACION', 'SUPERVISOR', '5 - 6', '6 - 6', 'CARTON C', 'GUACANDA',
     'TERCERA', 'ROZO', '2 - 10', 'MAYORISTA', 'GUABINAS', 'BOLIVAR', 'REMESAS'
   ];
 
@@ -3725,7 +3725,7 @@ async function processFundamigaQuery(query: string, context?: ChatContext): Prom
         'hora', 'extra', 'adicional', 'parqueadero', 'cargo', 'datos', 'etc', 'asi', 'un',
         'una', 'su', 'nuevo', 'nueva', 'favor', 'dime', 'quiero', 'que',
         // Cargos y parqueaderos
-        'guabinas', 'mayorista', 'carton', 'guacanda', 'tercera', 'rozo', 'bolivar', 'remesas',
+        'guabinas', 'mayorista', 'carton', 'guacanda', 'tercera', 'rozo', 'bolivar', 'remesas', 'supervisor',
         'administracion', 'contratistas',
         // Bancos
         'bancolombia', 'nequi', 'daviplata', 'davivienda', 'villas', 'bbva', 'bogota', 'popular', 'social', 'efectivo', 'transferencia'
@@ -4090,7 +4090,7 @@ async function processFundamigaQuery(query: string, context?: ChatContext): Prom
 
   // ── 2. CONSULTAS DEL CUADRO DE NÓMINA EN VIVO ──────────────────────────────
   const cargosConocidos = [
-    'CONTRATISTAS DE ADMINISTRACION', '5 - 6', '6 - 6', 'CARTON C', 'GUACANDA',
+    'CONTRATISTAS DE ADMINISTRACION', 'SUPERVISOR', '5 - 6', '6 - 6', 'CARTON C', 'GUACANDA',
     'TERCERA', 'ROZO', '2 - 10', 'MAYORISTA', 'GUABINAS', 'BOLIVAR', 'REMESAS'
   ];
   const cargoMencionadoEnNomina = cargosConocidos.find(c => q.includes(c.toLowerCase()));

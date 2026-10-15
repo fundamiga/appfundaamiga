@@ -18,6 +18,7 @@ interface Trabajador {
 
 const cargoColor: Record<string, { bg: string; text: string; border: string }> = {
   'CONTRATISTAS DE ADMINISTRACION': { bg: '#d1fae5', text: '#065f46', border: '#6ee7b7' },
+  'SUPERVISOR': { bg: '#f3e8ff', text: '#6b21a8', border: '#d8b4fe' },
   '5 - 6':   { bg: '#dbeafe', text: '#1e3a8a', border: '#93c5fd' },
   '6 - 6':   { bg: '#ede9fe', text: '#4c1d95', border: '#c4b5fd' },
   'CARTON C': { bg: '#ffedd5', text: '#7c2d12', border: '#fdba74' },

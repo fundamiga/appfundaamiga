@@ -29,6 +29,7 @@ interface Persona {
 
 const CARGOS = [
   'CONTRATISTAS DE ADMINISTRACION',
+  'SUPERVISOR',
   '5 - 6',
   '6 - 6',
   'CARTON C',

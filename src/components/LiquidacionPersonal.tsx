@@ -405,6 +405,7 @@ export const LiquidacionPersonal: React.FC = () => {
         agrupadosMap.set(key, {
           persona: item.persona,
           diasTurno: 0,
+          turnosAdicionales: 0,
           horasAdicionales: 0,
           bono: 0,
           totalBruto: 0,
@@ -418,8 +419,9 @@ export const LiquidacionPersonal: React.FC = () => {
 
       const acc = agrupadosMap.get(key);
 
-      acc.diasTurno += item.form.diasTurno;
-      acc.horasAdicionales += item.form.horasAdicionales;
+      acc.diasTurno += (item.form.diasTurno || 0);
+      acc.turnosAdicionales += (item.form.turnosAdicionales || 0);
+      acc.horasAdicionales += (item.form.horasAdicionales || 0);
       acc.bono += item.form.tieneBono ? item.form.valorBono : 0;
       acc.totalBruto += item.resultado.totalBruto;
       acc.descuentoPrestamo += item.resultado.descuentoPrestamo;
@@ -435,6 +437,7 @@ export const LiquidacionPersonal: React.FC = () => {
 
     // 🔢 TOTALES (YA AGRUPADOS)
     const totalTurnos = historialAgrupado.reduce((acc, i) => acc + i.diasTurno, 0);
+    const totalTurnosAdicionales = historialAgrupado.reduce((acc, i) => acc + i.turnosAdicionales, 0);
     const totalHoras = historialAgrupado.reduce((acc, i) => acc + i.horasAdicionales, 0);
     const totalBruto = historialAgrupado.reduce((acc, i) => acc + i.totalBruto, 0);
     const totalNeto = historialAgrupado.reduce((acc, i) => acc + i.neto, 0);
@@ -450,27 +453,28 @@ export const LiquidacionPersonal: React.FC = () => {
       .filter(i => i.estado !== 'Pagado')
       .reduce((acc, i) => acc + i.neto, 0);
 
-    // Anchos de columna
+    // Anchos de columna (16 columnas de A a P)
     ws.columns = [
-      { width: 28 }, // Nombre
-      { width: 16 }, // Cédula
-      { width: 26 }, // Parqueadero
-      { width: 16 }, // Banco
-      { width: 22 }, // Cuenta
-      { width: 14 }, // Valor Turno
-      { width: 9  }, // Turnos
-      { width: 9  }, // Horas
-      { width: 14 }, // Bono
-      { width: 16 }, // Bruto
-      { width: 14 }, // Aportes
-      { width: 14 }, // ARL
-      { width: 16 }, // Neto
-      { width: 12 }, // Estado
-      { width: 20 }, // Fecha
+      { width: 28 }, // A - Nombre
+      { width: 16 }, // B - Cédula
+      { width: 26 }, // C - Parqueadero
+      { width: 16 }, // D - Banco
+      { width: 22 }, // E - Cuenta
+      { width: 14 }, // F - Valor Turno
+      { width: 9  }, // G - Turnos
+      { width: 13 }, // H - Turnos Adic.
+      { width: 9  }, // I - Horas
+      { width: 14 }, // J - Bono
+      { width: 16 }, // K - Total Bruto
+      { width: 14 }, // L - Aportes
+      { width: 14 }, // M - ARL
+      { width: 16 }, // N - Neto
+      { width: 12 }, // O - Estado
+      { width: 20 }, // P - Fecha
     ];
 
     // Título
-    ws.mergeCells('A1:O1');
+    ws.mergeCells('A1:P1');
     const titleCell = ws.getCell('A1');
     titleCell.value = `INFORME DE LIQUIDACIONES — ${periodo.toUpperCase()}`;
     titleCell.font = { bold: true, size: 14, color: { argb: 'FFFFFFFF' } };
@@ -478,12 +482,16 @@ export const LiquidacionPersonal: React.FC = () => {
     titleCell.alignment = { horizontal: 'center', vertical: 'middle' };
     ws.getRow(1).height = 32;
 
-    ws.mergeCells('A2:O2');
+    ws.mergeCells('A2:P2');
     ws.getRow(2).height = 6;
     ws.getCell('A2').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF059669' } };
 
     // Encabezados
-    const headers = ['Nombre', 'Cédula', 'Parqueadero', 'Banco', 'Cuenta', 'Val. Turno', 'Turnos', 'Horas', 'Bono', 'Total Bruto', 'Aportes', 'ARL', 'Neto', 'Estado', 'Fecha'];
+    const headers = [
+      'Nombre', 'Cédula', 'Parqueadero', 'Banco', 'Cuenta', 'Val. Turno',
+      'Turnos', 'Turnos Adic.', 'Horas', 'Bono', 'Total Bruto',
+      'Aportes', 'ARL', 'Neto', 'Estado', 'Fecha'
+    ];
     const headerRow = ws.addRow(headers);
 
     headerRow.eachCell(cell => {
@@ -511,21 +519,22 @@ export const LiquidacionPersonal: React.FC = () => {
         item.persona.numeroCuenta || '',              // E - Cuenta
         item.persona.valorTurno || 0,                 // F - Val. Turno
         item.diasTurno,                               // G - Turnos
-        item.horasAdicionales,                        // H - Horas
-        item.bono,                                    // I - Bono
-        // J - Bruto: fórmula (Val.Turno * Turnos) + (Horas * Val.Hora) + Bono + ARL
+        item.turnosAdicionales,                       // H - Turnos Adic.
+        item.horasAdicionales,                        // I - Horas
+        item.bono,                                    // J - Bono
+        // K - Bruto: fórmula (Val.Turno * (Turnos + Turnos Adic.)) + (Horas * Val.Hora) + Bono + ARL
         {
           formula: item.persona.valorHoraAdicional && item.horasAdicionales > 0
-            ? `=(F${rn}*G${rn})+(H${rn}*${item.persona.valorHoraAdicional})+I${rn}+L${rn}`
-            : `=(F${rn}*G${rn})+I${rn}+L${rn}`,
+            ? `=(F${rn}*(G${rn}+H${rn}))+(I${rn}*${item.persona.valorHoraAdicional})+J${rn}+M${rn}`
+            : `=(F${rn}*(G${rn}+H${rn}))+J${rn}+M${rn}`,
           result: item.totalBruto
         },
-        item.descuentoPrestamo,                       // K - Aportes
-        item.descuentoSeguridad,                      // L - ARL
-        // M - Neto: fórmula Bruto - Aportes - ARL
-        { formula: `=J${rn}-K${rn}-L${rn}`, result: item.neto },
-        item.estado,                                  // N - Estado
-        item.fecha,                                   // O - Fecha
+        item.descuentoPrestamo,                       // L - Aportes
+        item.descuentoSeguridad,                      // M - ARL
+        // N - Neto: fórmula Bruto - Aportes - ARL
+        { formula: `=K${rn}-L${rn}-M${rn}`, result: item.neto },
+        item.estado,                                  // O - Estado
+        item.fecha,                                   // P - Fecha
       ]);
 
       const isEven = idx % 2 === 0;
@@ -541,19 +550,19 @@ export const LiquidacionPersonal: React.FC = () => {
           right: { style: 'thin', color: { argb: 'FFD1FAE5' } },
         };
 
-        // money: 6=Val.Turno, 9=Bono, 10=Bruto, 11=Aportes, 12=ARL, 13=Neto
-        if ([6, 9, 10, 11, 12, 13].includes(colNum)) {
+        // money: 6=Val.Turno, 10=Bono, 11=Bruto, 12=Aportes, 13=ARL, 14=Neto
+        if ([6, 10, 11, 12, 13, 14].includes(colNum)) {
           cell.numFmt = moneyFmt;
           cell.alignment = { horizontal: 'right' };
         }
 
-        // center: 7=Turnos, 8=Horas
-        if ([7, 8].includes(colNum)) {
+        // center: 7=Turnos, 8=Turnos Adic., 9=Horas
+        if ([7, 8, 9].includes(colNum)) {
           cell.alignment = { horizontal: 'center' };
         }
 
-        // Estado col 14 → color según estado
-        if (colNum === 14) {
+        // Estado col 15 → color según estado
+        if (colNum === 15) {
           cell.font = {
             bold: true, size: 9,
             color: { argb: item.estado === 'Pagado' ? 'FF065F46' : 'FF92400E' }
@@ -576,18 +585,20 @@ export const LiquidacionPersonal: React.FC = () => {
       'TOTALES', '', '', '', '', '',
       // G - Turnos totales
       { formula: `=SUM(G${DATA_START_ROW}:G${lastDataRow})`, result: totalTurnos },
-      // H - Horas totales
-      { formula: `=SUM(H${DATA_START_ROW}:H${lastDataRow})`, result: totalHoras },
-      // I - Bono total
-      { formula: `=SUM(I${DATA_START_ROW}:I${lastDataRow})`, result: totalBono },
-      // J - Bruto total
-      { formula: `=SUM(J${DATA_START_ROW}:J${lastDataRow})`, result: totalBruto },
-      // K - Aportes totales
-      { formula: `=SUM(K${DATA_START_ROW}:K${lastDataRow})`, result: totalAportes },
-      // L - ARL total
-      { formula: `=SUM(L${DATA_START_ROW}:L${lastDataRow})`, result: totalArl },
-      // M - Neto total (suma de fórmulas de neto)
-      { formula: `=SUM(M${DATA_START_ROW}:M${lastDataRow})`, result: totalNeto },
+      // H - Turnos Adicionales totales
+      { formula: `=SUM(H${DATA_START_ROW}:H${lastDataRow})`, result: totalTurnosAdicionales },
+      // I - Horas totales
+      { formula: `=SUM(I${DATA_START_ROW}:I${lastDataRow})`, result: totalHoras },
+      // J - Bono total
+      { formula: `=SUM(J${DATA_START_ROW}:J${lastDataRow})`, result: totalBono },
+      // K - Bruto total
+      { formula: `=SUM(K${DATA_START_ROW}:K${lastDataRow})`, result: totalBruto },
+      // L - Aportes totales
+      { formula: `=SUM(L${DATA_START_ROW}:L${lastDataRow})`, result: totalAportes },
+      // M - ARL total
+      { formula: `=SUM(M${DATA_START_ROW}:M${lastDataRow})`, result: totalArl },
+      // N - Neto total (suma de fórmulas de neto)
+      { formula: `=SUM(N${DATA_START_ROW}:N${lastDataRow})`, result: totalNeto },
       '', ''
     ]);
 
@@ -596,11 +607,11 @@ export const LiquidacionPersonal: React.FC = () => {
       cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF064E3B' } };
       cell.border = { top: { style: 'medium', color: { argb: 'FF10B981' } } };
 
-      if ([6, 9, 10, 11, 12, 13].includes(colNum)) {
+      if ([6, 10, 11, 12, 13, 14].includes(colNum)) {
         cell.numFmt = moneyFmt;
         cell.alignment = { horizontal: 'right' };
       }
-      if ([7, 8].includes(colNum)) {
+      if ([7, 8, 9].includes(colNum)) {
         cell.alignment = { horizontal: 'center' };
       }
     });
@@ -613,23 +624,23 @@ export const LiquidacionPersonal: React.FC = () => {
 
     // Resumen final con fórmulas SUMIF de pagado y pendiente
     const resRow = ws.addRow([
-      'Total Pagado →', '', '', '', '', '', '',
-      // SUMIF: sumar M donde N = "Pagado"
-      { formula: `=SUMIF(N${DATA_START_ROW}:N${lastDataRow},"Pagado",M${DATA_START_ROW}:M${lastDataRow})`, result: totalPagado },
+      'Total Pagado →', '', '', '', '', '', '', '',
+      // SUMIF: sumar N donde O = "Pagado"
+      { formula: `=SUMIF(O${DATA_START_ROW}:O${lastDataRow},"Pagado",N${DATA_START_ROW}:N${lastDataRow})`, result: totalPagado },
       '', '', '', '', '', '', ''
     ]);
     resRow.getCell(1).font = { bold: true, color: { argb: 'FF065F46' }, size: 10 };
-    resRow.getCell(8).font = { bold: true, color: { argb: 'FF065F46' }, size: 10 };
-    resRow.getCell(8).numFmt = moneyFmt;
+    resRow.getCell(9).font = { bold: true, color: { argb: 'FF065F46' }, size: 10 };
+    resRow.getCell(9).numFmt = moneyFmt;
 
     const resRow2 = ws.addRow([
-      'Total Pendiente →', '', '', '', '', '', '',
-      { formula: `=SUMIF(N${DATA_START_ROW}:N${lastDataRow},"Pendiente",M${DATA_START_ROW}:M${lastDataRow})`, result: totalPendiente },
+      'Total Pendiente →', '', '', '', '', '', '', '',
+      { formula: `=SUMIF(O${DATA_START_ROW}:O${lastDataRow},"Pendiente",N${DATA_START_ROW}:N${lastDataRow})`, result: totalPendiente },
       '', '', '', '', '', '', ''
     ]);
     resRow2.getCell(1).font = { bold: true, color: { argb: 'FF92400E' }, size: 10 };
-    resRow2.getCell(8).font = { bold: true, color: { argb: 'FF92400E' }, size: 10 };
-    resRow2.getCell(8).numFmt = moneyFmt;
+    resRow2.getCell(9).font = { bold: true, color: { argb: 'FF92400E' }, size: 10 };
+    resRow2.getCell(9).numFmt = moneyFmt;
 
     // Descargar
     const buffer = await wb.xlsx.writeBuffer();

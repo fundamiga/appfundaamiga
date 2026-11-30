@@ -116,8 +116,8 @@ const formVacio = (): FormLiquidacion => ({
   observaciones: '',
 });
 
-const NumField: React.FC<{ label: string; value: number; onChange: (v: number) => void; prefix?: string; min?: number; step?: number; hint?: string; }> =
-  ({ label, value, onChange, prefix = '', min = 0, step = 1, hint }) => {
+const NumField: React.FC<{ label: string; value: number; onChange: (v: number) => void; prefix?: string; min?: number; step?: number; hint?: string; modoClaro?: boolean; }> =
+  ({ label, value, onChange, prefix = '', min = 0, step = 1, hint, modoClaro = false }) => {
     // Estado local para permitir escribir (borrar dígitos) sin que salte a 0
     const [localValue, setLocalValue] = useState<string>(value === 0 ? '' : String(value));
     
@@ -138,31 +138,35 @@ const NumField: React.FC<{ label: string; value: number; onChange: (v: number) =
 
     return (
       <div className="group">
-        <label className="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2 group-focus-within:text-emerald-400 transition-colors">{label}</label>
-        {hint && <p className="text-[10px] text-emerald-500 font-semibold mb-1.5 bg-emerald-950/60 border border-emerald-900/60 px-2 py-1 rounded-lg">{hint}</p>}
+        <label className={`block text-[10px] font-black uppercase tracking-widest mb-2 transition-colors ${modoClaro ? 'text-slate-600 group-focus-within:text-emerald-600' : 'text-slate-400 group-focus-within:text-emerald-400'}`}>{label}</label>
+        {hint && <p className={`text-[10px] font-semibold mb-1.5 px-2 py-1 rounded-lg border ${modoClaro ? 'text-emerald-700 bg-emerald-50 border-emerald-200' : 'text-emerald-500 bg-emerald-950/60 border-emerald-900/60'}`}>{hint}</p>}
         <div className="relative">
-          {prefix && <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 font-bold text-sm pointer-events-none">{prefix}</span>}
+          {prefix && <span className={`absolute left-3.5 top-1/2 -translate-y-1/2 font-bold text-sm pointer-events-none ${modoClaro ? 'text-slate-400' : 'text-slate-500'}`}>{prefix}</span>}
           <input 
             type="number" 
             min={min} 
             step={step} 
             value={localValue} 
             onChange={handleInternalChange}
-            className={`w-full ${prefix ? 'pl-8' : 'pl-4'} pr-4 py-3.5 border rounded-xl font-bold text-sm outline-none transition-all bg-slate-800/60 border-slate-700 text-white focus:bg-slate-800 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20`} />
+            className={`w-full ${prefix ? 'pl-8' : 'pl-4'} pr-4 py-3.5 border rounded-xl font-bold text-sm outline-none transition-all focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 ${modoClaro ? 'bg-slate-50 border-slate-200 text-slate-900 focus:bg-white placeholder:text-slate-400' : 'bg-slate-800/60 border-slate-700 text-white focus:bg-slate-800 placeholder:text-slate-500'}`} />
         </div>
       </div>
     );
   };
 
-const ToggleRow: React.FC<{ active: boolean; onToggle: () => void; label: string; sublabel: string; iconEl: React.ReactNode; accentClass: string; }> =
-  ({ active, onToggle, label, sublabel, iconEl, accentClass }) => (
-  <div onClick={onToggle} className={`flex items-center gap-4 p-4 rounded-2xl border cursor-pointer transition-all duration-200 select-none ${active ? 'bg-slate-800/80 border-slate-600' : 'bg-slate-900/40 border-slate-800 hover:border-slate-700'}`}>
-    <div className={`p-2.5 rounded-xl transition-colors ${active ? accentClass : 'bg-slate-800'}`}>{iconEl}</div>
+const ToggleRow: React.FC<{ active: boolean; onToggle: () => void; label: string; sublabel: string; iconEl: React.ReactNode; accentClass: string; modoClaro?: boolean; }> =
+  ({ active, onToggle, label, sublabel, iconEl, accentClass, modoClaro = false }) => (
+  <div onClick={onToggle} className={`flex items-center gap-4 p-4 rounded-2xl border cursor-pointer transition-all duration-200 select-none ${
+    modoClaro
+      ? active ? 'bg-emerald-50/50 border-emerald-200 shadow-sm' : 'bg-slate-50/70 border-slate-200 hover:border-slate-300 hover:bg-slate-100/60'
+      : active ? 'bg-slate-800/80 border-slate-600' : 'bg-slate-900/40 border-slate-800 hover:border-slate-700'
+  }`}>
+    <div className={`p-2.5 rounded-xl transition-colors ${active ? accentClass : modoClaro ? 'bg-slate-200/70' : 'bg-slate-800'}`}>{iconEl}</div>
     <div className="flex-1 min-w-0">
-      <p className="font-bold text-sm text-white">{label}</p>
+      <p className={`font-bold text-sm ${modoClaro ? 'text-slate-800' : 'text-white'}`}>{label}</p>
       <p className="text-[10px] text-slate-500">{sublabel}</p>
     </div>
-    <div className={`w-12 h-6 rounded-full relative transition-colors duration-200 shrink-0 ${active ? 'bg-emerald-500' : 'bg-slate-700'}`}>
+    <div className={`w-12 h-6 rounded-full relative transition-colors duration-200 shrink-0 ${active ? 'bg-emerald-500' : modoClaro ? 'bg-slate-300' : 'bg-slate-700'}`}>
       <div className={`absolute top-0.5 w-5 h-5 bg-white rounded-full shadow-md transition-transform duration-200 ${active ? 'translate-x-6' : 'translate-x-0.5'}`} />
     </div>
   </div>
@@ -210,7 +214,22 @@ export const LiquidacionPersonal: React.FC = () => {
   useEffect(() => { setMounted(true); }, []);
   const [alertaCerrada, setAlertaCerrada] = useState(false);
   const [personasActivas, setPersonasActivas] = useState<Persona[]>(PERSONAS);
-  const [modoClaro, setModoClaro] = useState(false);
+  const [modoClaro, setModoClaro] = useState(true);
+
+  useEffect(() => {
+    try {
+      const savedTheme = localStorage.getItem('fundamiga_modo_claro');
+      if (savedTheme !== null) setModoClaro(savedTheme === 'true');
+    } catch {}
+  }, []);
+
+  const toggleModoClaro = () => {
+    setModoClaro(prev => {
+      const next = !prev;
+      try { localStorage.setItem('fundamiga_modo_claro', String(next)); } catch {}
+      return next;
+    });
+  };
   const [loadingPersonas, setLoadingPersonas] = useState(true);
   const [loadingHistorial, setLoadingHistorial] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -1406,13 +1425,13 @@ export const LiquidacionPersonal: React.FC = () => {
   const res = resultado;
 
   return (
-    <div className={`min-h-screen transition-colors duration-300 ${modoClaro ? "bg-gray-50 text-slate-900" : "bg-slate-950 text-white"}`}>
+    <div className={`rounded-3xl border overflow-hidden transition-colors duration-300 ${modoClaro ? "bg-slate-50 border-gray-200 text-slate-900 shadow-sm" : "bg-slate-950 border-slate-800 text-white shadow-2xl"}`}>
 
       {/* Modal pedir nombre */}
       {mostrarPedirNombre && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-700 rounded-2xl p-6 w-full max-w-sm shadow-2xl">
-            <h3 className="font-black text-white text-lg mb-1">¿Quién eres?</h3>
+        <div className={`fixed inset-0 z-50 backdrop-blur-sm flex items-center justify-center p-4 ${modoClaro ? "bg-slate-900/40" : "bg-black/70"}`}>
+          <div className={`border rounded-2xl p-6 w-full max-w-sm shadow-2xl ${modoClaro ? "bg-white border-slate-200" : "bg-slate-900 border-slate-700"}`}>
+            <h3 className={`font-black text-lg mb-1 ${modoClaro ? "text-slate-900" : "text-white"}`}>¿Quién eres?</h3>
             <p className="text-slate-500 text-xs mb-4">Tu nombre quedará registrado en cada cambio que hagas. Solo se pide una vez.</p>
             <input
               autoFocus
@@ -1430,7 +1449,7 @@ export const LiquidacionPersonal: React.FC = () => {
                 }
               }}
               placeholder="Ej: María González"
-              className="w-full px-4 py-3 bg-slate-800 border border-slate-600 rounded-xl text-white font-semibold text-sm outline-none focus:border-emerald-500 mb-3"
+              className={`w-full px-4 py-3 border rounded-xl font-semibold text-sm outline-none focus:border-emerald-500 mb-3 ${modoClaro ? "bg-slate-50 border-slate-300 text-slate-900 placeholder:text-slate-400 focus:bg-white" : "bg-slate-800 border-slate-600 text-white placeholder:text-slate-500"}`}
             />
             <div className="flex gap-2">
               <button
@@ -1449,7 +1468,7 @@ export const LiquidacionPersonal: React.FC = () => {
                 Continuar
               </button>
               <button onClick={() => { setMostrarPedirNombre(false); setNombreInput(''); }}
-                className="px-4 py-2.5 bg-slate-700 hover:bg-slate-600 text-slate-300 font-bold rounded-xl text-sm transition-all">
+                className={`px-4 py-2.5 font-bold rounded-xl text-sm transition-all ${modoClaro ? "bg-slate-100 hover:bg-slate-200 text-slate-600" : "bg-slate-700 hover:bg-slate-600 text-slate-300"}`}>
                 <X size={15} />
               </button>
             </div>
@@ -1461,40 +1480,44 @@ export const LiquidacionPersonal: React.FC = () => {
 
       {/* Panel registro de cambios */}
       {mostrarRegistroCambios && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end md:items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-2xl max-h-[80vh] flex flex-col shadow-2xl">
-            <div className="flex items-center gap-3 px-5 py-4 border-b border-slate-800">
-              <Clock size={16} className="text-emerald-400" />
-              <h3 className="font-black text-white flex-1">Registro de Cambios</h3>
-              <button onClick={() => setMostrarRegistroCambios(false)} className="text-slate-500 hover:text-white transition-colors"><X size={16} /></button>
+        <div className={`fixed inset-0 z-50 backdrop-blur-sm flex items-end md:items-center justify-center p-4 ${modoClaro ? "bg-slate-900/40" : "bg-black/70"}`}>
+          <div className={`border rounded-2xl w-full max-w-2xl max-h-[80vh] flex flex-col shadow-2xl ${modoClaro ? "bg-white border-slate-200" : "bg-slate-900 border-slate-700"}`}>
+            <div className={`flex items-center gap-3 px-5 py-4 border-b ${modoClaro ? "border-slate-200" : "border-slate-800"}`}>
+              <Clock size={16} className={modoClaro ? "text-emerald-600" : "text-emerald-400"} />
+              <h3 className={`font-black flex-1 ${modoClaro ? "text-slate-900" : "text-white"}`}>Registro de Cambios</h3>
+              <button onClick={() => setMostrarRegistroCambios(false)} className={`transition-colors ${modoClaro ? "text-slate-400 hover:text-slate-700" : "text-slate-500 hover:text-white"}`}><X size={16} /></button>
             </div>
             <div className="overflow-y-auto flex-1 px-5 py-3 space-y-2">
               {loadingRegistro ? (
                 <div className="flex items-center justify-center py-10">
-                  <div className="w-6 h-6 border-2 border-slate-600 border-t-emerald-500 rounded-full animate-spin" />
+                  <div className={`w-6 h-6 border-2 border-t-emerald-500 rounded-full animate-spin ${modoClaro ? "border-slate-200" : "border-slate-600"}`} />
                 </div>
               ) : registroCambios.length === 0 ? (
-                <p className="text-slate-600 text-sm text-center py-10">Sin cambios registrados aún</p>
+                <p className={`text-sm text-center py-10 ${modoClaro ? "text-slate-400" : "text-slate-600"}`}>Sin cambios registrados aún</p>
               ) : registroCambios.map((c, i) => (
-                <div key={i} className="flex gap-3 py-2 border-b border-slate-800/60 last:border-0">
+                <div key={i} className={`flex gap-3 py-2 border-b last:border-0 ${modoClaro ? "border-slate-100" : "border-slate-800/60"}`}>
                   <div className={`shrink-0 mt-0.5 w-2 h-2 rounded-full ${
-                    c.accion === 'ELIMINACIÓN' || c.accion === 'BORRADO INFORME' ? 'bg-red-400' :
-                    c.accion === 'PAGO' || c.accion === 'MARCAR PAGADO' ? 'bg-emerald-400' :
-                    c.accion === 'EDICIÓN' ? 'bg-amber-400' : 'bg-blue-400'
+                    c.accion === 'ELIMINACIÓN' || c.accion === 'BORRADO INFORME' ? 'bg-red-500' :
+                    c.accion === 'PAGO' || c.accion === 'MARCAR PAGADO' ? 'bg-emerald-500' :
+                    c.accion === 'EDICIÓN' ? 'bg-amber-500' : 'bg-blue-500'
                   }`} />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className={`text-[9px] font-black px-1.5 py-0.5 rounded uppercase ${
-                        c.accion === 'ELIMINACIÓN' || c.accion === 'BORRADO INFORME' ? 'bg-red-500/15 text-red-400' :
-                        c.accion === 'PAGO' || c.accion === 'MARCAR PAGADO' ? 'bg-emerald-500/15 text-emerald-400' :
-                        c.accion === 'EDICIÓN' ? 'bg-amber-500/15 text-amber-400' : 'bg-blue-500/15 text-blue-400'
+                        c.accion === 'ELIMINACIÓN' || c.accion === 'BORRADO INFORME'
+                          ? modoClaro ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-red-500/15 text-red-400'
+                          : c.accion === 'PAGO' || c.accion === 'MARCAR PAGADO'
+                          ? modoClaro ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-emerald-500/15 text-emerald-400'
+                          : c.accion === 'EDICIÓN'
+                          ? modoClaro ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-amber-500/15 text-amber-400'
+                          : modoClaro ? 'bg-blue-50 text-blue-700 border border-blue-200' : 'bg-blue-500/15 text-blue-400'
                       }`}>{c.accion}</span>
-                      <span className="text-white text-xs font-bold truncate">{c.trabajador}</span>
+                      <span className={`text-xs font-bold truncate ${modoClaro ? "text-slate-800" : "text-white"}`}>{c.trabajador}</span>
                     </div>
                     <p className="text-slate-500 text-[10px] mt-0.5">{c.detalle}</p>
                     <div className="flex items-center gap-3 mt-1">
-                      <span className="text-slate-600 text-[9px]">{c.usuario}</span>
-                      <span className="text-slate-700 text-[9px]">{new Date(c.fecha).toLocaleString('es-CO')}</span>
+                      <span className={`text-[9px] ${modoClaro ? "text-slate-500" : "text-slate-600"}`}>{c.usuario}</span>
+                      <span className={`text-[9px] ${modoClaro ? "text-slate-400" : "text-slate-700"}`}>{new Date(c.fecha).toLocaleString('es-CO')}</span>
                     </div>
                   </div>
                 </div>
@@ -1506,10 +1529,10 @@ export const LiquidacionPersonal: React.FC = () => {
 
       {/* Error banner */}
       {errorMsg && (
-        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 bg-red-900/90 border border-red-500/50 text-red-200 px-5 py-3 rounded-2xl shadow-2xl backdrop-blur-md text-sm font-semibold max-w-lg w-full mx-4">
-          <AlertCircle size={16} className="shrink-0 text-red-400" />
+        <div className={`fixed top-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 border px-5 py-3 rounded-2xl backdrop-blur-md text-sm font-semibold max-w-lg w-full mx-4 ${modoClaro ? "bg-red-50/95 border-red-200 text-red-800 shadow-lg" : "bg-red-900/90 border-red-500/50 text-red-200 shadow-2xl"}`}>
+          <AlertCircle size={16} className={`shrink-0 ${modoClaro ? "text-red-500" : "text-red-400"}`} />
           <span className="flex-1">{errorMsg}</span>
-          <button onClick={() => setErrorMsg(null)} className="text-red-400 hover:text-white transition-colors"><X size={15} /></button>
+          <button onClick={() => setErrorMsg(null)} className={`transition-colors ${modoClaro ? "text-red-500 hover:text-red-800" : "text-red-400 hover:text-white"}`}><X size={15} /></button>
         </div>
       )}
 
@@ -1520,15 +1543,15 @@ export const LiquidacionPersonal: React.FC = () => {
         if (faltantes.length === 0) return null;
         return (
           <div className="fixed bottom-5 right-5 z-50 max-w-sm w-full">
-            <div className="bg-yellow-900/95 border border-yellow-500/50 rounded-2xl shadow-2xl backdrop-blur-md overflow-hidden">
-              <div className="flex items-center gap-3 px-4 py-3 border-b border-yellow-500/30">
-                <AlertCircle size={16} className="shrink-0 text-yellow-400" />
-                <p className="text-yellow-200 font-black text-sm flex-1">
+            <div className={`border rounded-2xl backdrop-blur-md overflow-hidden ${modoClaro ? "bg-amber-50/95 border-amber-300 shadow-xl" : "bg-yellow-900/95 border-yellow-500/50 shadow-2xl"}`}>
+              <div className={`flex items-center gap-3 px-4 py-3 border-b ${modoClaro ? "border-amber-200" : "border-yellow-500/30"}`}>
+                <AlertCircle size={16} className={`shrink-0 ${modoClaro ? "text-amber-600" : "text-yellow-400"}`} />
+                <p className={`font-black text-sm flex-1 ${modoClaro ? "text-amber-900" : "text-yellow-200"}`}>
                   {faltantes.length} persona{faltantes.length > 1 ? 's' : ''} sin calcular
                 </p>
                 <button
                   onClick={() => setAlertaCerrada(true)}
-                  className="text-yellow-500 hover:text-yellow-200 transition-colors p-1 rounded-lg hover:bg-yellow-500/20"
+                  className={`transition-colors p-1 rounded-lg ${modoClaro ? "text-amber-600 hover:text-amber-900 hover:bg-amber-200/50" : "text-yellow-500 hover:text-yellow-200 hover:bg-yellow-500/20"}`}
                   title="Cerrar"
                 >
                   <X size={14} />
@@ -1537,9 +1560,9 @@ export const LiquidacionPersonal: React.FC = () => {
               <div className="px-4 py-2 max-h-36 overflow-y-auto space-y-1">
                 {faltantes.map((p, i) => (
                   <div key={i} className="flex items-center gap-2 py-1">
-                    <div className="w-1.5 h-1.5 rounded-full bg-yellow-400 shrink-0" />
-                    <p className="text-yellow-100 text-xs font-semibold truncate">{p.nombre}</p>
-                    <span className="text-yellow-600 text-[10px] ml-auto shrink-0">{p.cargo}</span>
+                    <div className={`w-1.5 h-1.5 rounded-full shrink-0 ${modoClaro ? "bg-amber-500" : "bg-yellow-400"}`} />
+                    <p className={`text-xs font-semibold truncate ${modoClaro ? "text-amber-950" : "text-yellow-100"}`}>{p.nombre}</p>
+                    <span className={`text-[10px] ml-auto shrink-0 font-semibold ${modoClaro ? "text-amber-700" : "text-yellow-600"}`}>{p.cargo}</span>
                   </div>
                 ))}
               </div>
@@ -1552,42 +1575,51 @@ export const LiquidacionPersonal: React.FC = () => {
       <div className={`relative overflow-hidden border-b transition-colors duration-300 ${modoClaro ? "bg-white border-gray-200" : "bg-gradient-to-br from-slate-900 via-slate-900 to-slate-950 border-slate-800/80"}`}>
         <div className="absolute -top-20 -left-20 w-80 h-80 bg-emerald-500/5 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute -top-10 -right-10 w-60 h-60 bg-teal-500/5 rounded-full blur-3xl pointer-events-none" />
-        <div className="relative px-6 md:px-8 py-6 flex items-center justify-between gap-4">
+        <div className="relative px-6 md:px-8 py-6 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <div className="relative">
-              <div className="w-13 h-13 w-14 h-14 bg-gradient-to-br from-emerald-400 to-teal-600 rounded-2xl flex items-center justify-center shadow-lg shadow-emerald-900/40">
+              <div className={`w-14 h-14 bg-gradient-to-br from-emerald-400 to-teal-600 rounded-2xl flex items-center justify-center shadow-lg ${modoClaro ? "shadow-emerald-500/25" : "shadow-emerald-900/40"}`}>
                 <Calculator size={24} className="text-white" strokeWidth={2.5} />
               </div>
-              <div className="absolute -top-1 -right-1 w-5 h-5 bg-yellow-400 rounded-full border-2 border-slate-900 flex items-center justify-center">
+              <div className={`absolute -top-1 -right-1 w-5 h-5 bg-yellow-400 rounded-full border-2 flex items-center justify-center ${modoClaro ? "border-white" : "border-slate-900"}`}>
                 <Sparkles size={8} className="text-yellow-900" />
               </div>
             </div>
             <div>
-              <h1 className="text-xl md:text-2xl font-black tracking-tight">Liquidación de Personal</h1>
+              <h1 className={`text-xl md:text-2xl font-black tracking-tight ${modoClaro ? "text-slate-900" : "text-white"}`}>Liquidación de Personal</h1>
               <div className="flex items-center gap-2 mt-1.5 flex-wrap">
-                <span className="text-[9px] font-black px-2.5 py-1 bg-emerald-500/15 text-emerald-400 rounded-lg uppercase tracking-wider border border-emerald-500/20">Módulo Nómina</span>
+                <span className={`text-[9px] font-black px-2.5 py-1 rounded-lg uppercase tracking-wider border ${modoClaro ? "bg-emerald-50 text-emerald-700 border-emerald-200" : "bg-emerald-500/15 text-emerald-400 border-emerald-500/20"}`}>Módulo Nómina</span>
                 <span className="text-[10px] font-semibold text-slate-500">{obtenerPeriodo()}</span>
               </div>
               {/* Selector de modo */}
-              <div className="flex items-center gap-1 mt-3">
+              <div className="flex items-center gap-1.5 mt-3">
                 <button
                   onClick={() => setModoInforme('general')}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-black transition-all border ${modoInforme === 'general' ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-400' : 'border-slate-700 text-slate-500 hover:text-slate-300'}`}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-black transition-all border ${
+                    modoInforme === 'general'
+                      ? modoClaro ? 'bg-emerald-50 border-emerald-300 text-emerald-700 shadow-xs' : 'bg-emerald-500/20 border-emerald-500/40 text-emerald-400'
+                      : modoClaro ? 'bg-slate-50 border-slate-200 text-slate-500 hover:text-slate-800 hover:bg-slate-100' : 'border-slate-700 text-slate-500 hover:text-slate-300'
+                  }`}
                 >
                   📋 General
                 </button>
                 <button
                   onClick={() => setModoInforme('privado')}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-black transition-all border ${modoInforme === 'privado' ? 'bg-purple-500/20 border-purple-500/40 text-purple-400' : 'border-slate-700 text-slate-500 hover:text-slate-300'}`}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-black transition-all border ${
+                    modoInforme === 'privado'
+                      ? modoClaro ? 'bg-purple-50 border-purple-300 text-purple-700 shadow-xs' : 'bg-purple-500/20 border-purple-500/40 text-purple-400'
+                      : modoClaro ? 'bg-slate-50 border-slate-200 text-slate-500 hover:text-slate-800 hover:bg-slate-100' : 'border-slate-700 text-slate-500 hover:text-slate-300'
+                  }`}
                 >
-                  🔒 Privado {mounted && historialPrivado.length > 0 && <span className="bg-purple-500/30 px-1.5 py-0.5 rounded-full">{historialPrivado.length}</span>}
+                  🔒 Privado {mounted && historialPrivado.length > 0 && <span className={`px-1.5 py-0.5 rounded-full ${modoClaro ? "bg-purple-200/70 text-purple-800" : "bg-purple-500/30"}`}>{historialPrivado.length}</span>}
                 </button>
               </div>
             </div>
           </div>
-          <button
-              onClick={() => setModoClaro(m => !m)}
-              className={`flex items-center gap-2 px-3 py-2 rounded-xl border font-bold text-xs transition-all ${modoClaro ? 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700' : 'bg-slate-800/60 border-slate-700 text-slate-400 hover:text-yellow-400 hover:border-yellow-500/30'}`}
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <button
+              onClick={toggleModoClaro}
+              className={`flex items-center gap-2 px-3 py-2 rounded-xl border font-bold text-xs transition-all ${modoClaro ? 'bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200 hover:text-slate-900' : 'bg-slate-800/60 border-slate-700 text-slate-400 hover:text-yellow-400 hover:border-yellow-500/30'}`}
               title={modoClaro ? 'Cambiar a modo oscuro' : 'Cambiar a modo claro'}
             >
               {modoClaro ? <Moon size={14} /> : <Sun size={14} />}
@@ -1595,26 +1627,27 @@ export const LiquidacionPersonal: React.FC = () => {
             </button>
             <button 
               onClick={() => setMostrarFormulas(true)}
-              className={`flex items-center gap-2 px-3 py-2 rounded-xl border font-bold text-xs transition-all ${modoClaro ? 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700' : 'bg-slate-800/60 border-slate-700 text-slate-400 hover:text-emerald-400 hover:border-emerald-500/30'}`}
+              className={`flex items-center gap-2 px-3 py-2 rounded-xl border font-bold text-xs transition-all ${modoClaro ? 'bg-slate-100 border-slate-200 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200' : 'bg-slate-800/60 border-slate-700 text-slate-400 hover:text-emerald-400 hover:border-emerald-500/30'}`}
               title="Ver fórmulas y lógica"
             >
               <BookOpen size={14} />
               Fórmulas
             </button>
+          </div>
           {historialActivo.length > 0 && (
-            <div className="hidden md:flex items-center gap-6">
+            <div className="hidden md:flex items-center gap-4 flex-wrap">
               <div className="text-right">
-                <p className="text-[9px] font-bold text-slate-600 uppercase tracking-widest">Registros</p>
-                <p className="text-2xl font-black text-white">{historialActivo.length}</p>
+                <p className={`text-[9px] font-bold uppercase tracking-widest ${modoClaro ? "text-slate-400" : "text-slate-600"}`}>Registros</p>
+                <p className={`text-2xl font-black ${modoClaro ? "text-slate-900" : "text-white"}`}>{historialActivo.length}</p>
               </div>
-              <div className="w-px h-10 bg-slate-800" />
+              <div className={`w-px h-10 ${modoClaro ? "bg-slate-200" : "bg-slate-800"}`} />
               <div className="text-right">
-                <p className="text-[9px] font-bold text-slate-600 uppercase tracking-widest">Total Neto</p>
-                <p className="text-2xl font-black text-emerald-400">{fmt(totalNeto)}</p>
+                <p className={`text-[9px] font-bold uppercase tracking-widest ${modoClaro ? "text-slate-400" : "text-slate-600"}`}>Total Neto</p>
+                <p className={`text-2xl font-black ${modoClaro ? "text-emerald-600" : "text-emerald-400"}`}>{fmt(totalNeto)}</p>
               </div>
               <button
                 onClick={() => tablaRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-                className="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-800/60 border border-slate-700 text-slate-400 hover:text-emerald-400 hover:border-emerald-500/30 font-bold text-xs transition-all"
+                className={`flex items-center gap-2 px-3 py-2 rounded-xl border font-bold text-xs transition-all ${modoClaro ? "bg-slate-100 border-slate-200 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200" : "bg-slate-800/60 border-slate-700 text-slate-400 hover:text-emerald-400 hover:border-emerald-500/30"}`}
                 title="Ir a la tabla"
               >
                 <FileText size={13} />
@@ -1622,24 +1655,24 @@ export const LiquidacionPersonal: React.FC = () => {
               </button>
               <button
                 onClick={() => { setMostrarRegistroCambios(true); cargarRegistroCambios(); }}
-                className="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-800/60 border border-slate-700 text-slate-400 hover:text-purple-400 hover:border-purple-500/30 font-bold text-xs transition-all"
+                className={`flex items-center gap-2 px-3 py-2 rounded-xl border font-bold text-xs transition-all ${modoClaro ? "bg-slate-100 border-slate-200 text-slate-700 hover:bg-purple-50 hover:text-purple-700 hover:border-purple-200" : "bg-slate-800/60 border-slate-700 text-slate-400 hover:text-purple-400 hover:border-purple-500/30"}`}
                 title="Ver registro de cambios"
               >
                 <Clock size={13} />
                 Cambios
               </button>
               {usuarioActual && (
-                <div className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800/40 border border-slate-800 cursor-pointer hover:border-slate-600 transition-all"
+                <div className={`flex items-center gap-1.5 px-3 py-2 rounded-xl border cursor-pointer transition-all ${modoClaro ? "bg-slate-100 border-slate-200 hover:border-slate-300" : "bg-slate-800/40 border-slate-800 hover:border-slate-600"}`}
                   onClick={() => {
                     const nuevo = prompt('Cambiar nombre de usuario:', usuarioActual);
                     if (nuevo?.trim()) { localStorage.setItem('fundamiga_usuario', nuevo.trim()); setUsuarioActual(nuevo.trim()); }
                   }}
                   title="Cambiar usuario"
                 >
-                  <div className="w-5 h-5 rounded-full bg-emerald-500/30 border border-emerald-500/40 flex items-center justify-center">
-                    <span className="text-[9px] font-black text-emerald-400">{usuarioActual.charAt(0).toUpperCase()}</span>
+                  <div className={`w-5 h-5 rounded-full border flex items-center justify-center ${modoClaro ? "bg-emerald-100 border-emerald-200" : "bg-emerald-500/30 border-emerald-500/40"}`}>
+                    <span className={`text-[9px] font-black ${modoClaro ? "text-emerald-700" : "text-emerald-400"}`}>{usuarioActual.charAt(0).toUpperCase()}</span>
                   </div>
-                  <span className="text-[10px] font-bold text-slate-500 max-w-[80px] truncate">{usuarioActual}</span>
+                  <span className={`text-[10px] font-bold max-w-[80px] truncate ${modoClaro ? "text-slate-700" : "text-slate-500"}`}>{usuarioActual}</span>
                 </div>
               )}
             </div>
@@ -1656,77 +1689,81 @@ export const LiquidacionPersonal: React.FC = () => {
             {/* Buscar */}
             <div className={`border rounded-2xl p-6 transition-colors duration-300 ${modoClaro ? "bg-white border-gray-200 shadow-sm" : "bg-slate-900/80 border-slate-800"}`}>
               <div className="flex items-center gap-3 mb-5">
-                <div className="w-8 h-8 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center">
-                  <Users size={14} className="text-emerald-400" />
+                <div className={`w-8 h-8 rounded-xl border flex items-center justify-center ${modoClaro ? "bg-emerald-50 border-emerald-200" : "bg-emerald-500/10 border-emerald-500/20"}`}>
+                  <Users size={14} className={modoClaro ? "text-emerald-600" : "text-emerald-400"} />
                 </div>
-                <h3 className="font-black text-base">Seleccionar Trabajador</h3>
+                <h3 className={`font-black text-base ${modoClaro ? "text-slate-900" : "text-white"}`}>Seleccionar Trabajador</h3>
               </div>
               {loadingPersonas && (
                 <div className="flex items-center gap-2 text-slate-500 text-xs font-semibold py-2 px-1">
-                  <div className="w-3 h-3 border-2 border-slate-600 border-t-emerald-500 rounded-full animate-spin" />
+                  <div className={`w-3 h-3 border-2 border-t-emerald-500 rounded-full animate-spin ${modoClaro ? "border-slate-200" : "border-slate-600"}`} />
                   Cargando trabajadores desde Supabase...
                 </div>
               )}
               <div className="relative">
-                <div className={`flex items-center gap-3 pl-4 pr-4 py-3.5 bg-slate-800/60 border rounded-xl transition-all ${mostrarDropdown && busqueda ? 'border-emerald-500 ring-2 ring-emerald-500/15' : 'border-slate-700'}`}>
-                  <Search size={16} className="text-slate-500 shrink-0" />
+                <div className={`flex items-center gap-3 pl-4 pr-4 py-3.5 border rounded-xl transition-all ${
+                  modoClaro
+                    ? mostrarDropdown && busqueda ? 'bg-white border-emerald-500 ring-2 ring-emerald-500/15' : 'bg-slate-50 border-slate-200'
+                    : mostrarDropdown && busqueda ? 'bg-slate-800/60 border-emerald-500 ring-2 ring-emerald-500/15' : 'bg-slate-800/60 border-slate-700'
+                }`}>
+                  <Search size={16} className={`shrink-0 ${modoClaro ? "text-slate-400" : "text-slate-500"}`} />
                   <input type="text" placeholder="Buscar por nombre o cédula…" value={busqueda}
                     onChange={e => { setBusqueda(e.target.value); setMostrarDropdown(true); if (personaSeleccionada?.nombre !== e.target.value) { setPersonaSeleccionada(null); setResultado(null); } }}
                     onFocus={() => setMostrarDropdown(true)}
-                    className="flex-1 bg-transparent outline-none text-white font-semibold text-sm placeholder:text-slate-600" />
-                  {busqueda && <button onClick={limpiar} className="text-slate-600 hover:text-red-400 transition-colors"><X size={15} /></button>}
+                    className={`flex-1 bg-transparent outline-none font-semibold text-sm ${modoClaro ? "text-slate-900 placeholder:text-slate-400" : "text-white placeholder:text-slate-600"}`} />
+                  {busqueda && <button onClick={limpiar} className={`transition-colors ${modoClaro ? "text-slate-400 hover:text-red-500" : "text-slate-600 hover:text-red-400"}`}><X size={15} /></button>}
                 </div>
                 {mostrarDropdown && busqueda && !personaSeleccionada && filtradas.length > 0 && (
-                  <div className="absolute top-full left-0 right-0 z-50 mt-2 bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl shadow-black/60 overflow-hidden max-h-64 overflow-y-auto">
+                  <div className={`absolute top-full left-0 right-0 z-50 mt-2 border rounded-2xl overflow-hidden max-h-64 overflow-y-auto ${modoClaro ? "bg-white border-slate-200 shadow-xl shadow-slate-200/70" : "bg-slate-900 border-slate-700 shadow-2xl shadow-black/60"}`}>
                     {filtradas.map((p, i) => (
-                      <button key={i} onClick={() => seleccionar(p)} className="w-full flex items-center gap-4 px-5 py-3.5 hover:bg-slate-800 text-left transition-colors border-b border-slate-800 last:border-0">
-                        <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center shrink-0">
-                          <User size={14} className="text-emerald-400" />
+                      <button key={i} onClick={() => seleccionar(p)} className={`w-full flex items-center gap-4 px-5 py-3.5 text-left transition-colors border-b last:border-0 ${modoClaro ? "hover:bg-emerald-50/60 border-slate-100" : "hover:bg-slate-800 border-slate-800"}`}>
+                        <div className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${modoClaro ? "bg-emerald-50 border-emerald-200" : "bg-emerald-500/10 border-emerald-500/20"}`}>
+                          <User size={14} className={modoClaro ? "text-emerald-600" : "text-emerald-400"} />
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className="font-bold text-white text-sm truncate">{p.nombre}</p>
+                          <p className={`font-bold text-sm truncate ${modoClaro ? "text-slate-900" : "text-white"}`}>{p.nombre}</p>
                           <p className="text-[10px] text-slate-500 mt-0.5">C.C. {p.cedula || '—'} · {fmt(p.valorTurno)}/turno · {p.formaPago}</p>
-                          <p className="text-[9px] text-teal-400 font-bold mt-0.5">{p.cargo}</p>
+                          <p className={`text-[9px] font-bold mt-0.5 ${modoClaro ? "text-teal-700" : "text-teal-400"}`}>{p.cargo}</p>
                         </div>
-                        <ChevronRight size={14} className="text-slate-600 shrink-0" />
+                        <ChevronRight size={14} className={`shrink-0 ${modoClaro ? "text-slate-400" : "text-slate-600"}`} />
                       </button>
                     ))}
                   </div>
                 )}
                 {mostrarDropdown && busqueda && !personaEditable && filtradas.length === 0 && (
-                  <div className="absolute top-full left-0 right-0 z-50 mt-2 bg-slate-900 border border-slate-700 rounded-2xl shadow-xl p-5 text-center">
-                    <AlertCircle size={20} className="text-slate-600 mx-auto mb-2" />
-                    <p className="text-sm text-slate-500">Sin resultados para <span className="text-white font-bold">"{busqueda}"</span></p>
+                  <div className={`absolute top-full left-0 right-0 z-50 mt-2 border rounded-2xl shadow-xl p-5 text-center ${modoClaro ? "bg-white border-slate-200" : "bg-slate-900 border-slate-700"}`}>
+                    <AlertCircle size={20} className={`mx-auto mb-2 ${modoClaro ? "text-slate-400" : "text-slate-600"}`} />
+                    <p className="text-sm text-slate-500">Sin resultados para <span className={`font-bold ${modoClaro ? "text-slate-900" : "text-white"}`}>"{busqueda}"</span></p>
                   </div>
                 )}
               </div>
               {personaEditable && (
-                <div className="mt-4 relative overflow-hidden rounded-2xl border border-emerald-500/30 bg-gradient-to-br from-emerald-500/10 to-teal-500/5 p-4">
+                <div className={`mt-4 relative overflow-hidden rounded-2xl border p-4 ${modoClaro ? "border-emerald-200 bg-gradient-to-br from-emerald-50 to-teal-50/70" : "border-emerald-500/30 bg-gradient-to-br from-emerald-500/10 to-teal-500/5"}`}>
                   <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shrink-0 shadow-lg shadow-emerald-900/40">
+                    <div className={`w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shrink-0 shadow-lg ${modoClaro ? "shadow-emerald-500/25" : "shadow-emerald-900/40"}`}>
                       <User size={20} className="text-white" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="font-black text-white text-base truncate">{personaEditable.nombre}</p>
+                      <p className={`font-black text-base truncate ${modoClaro ? "text-slate-900" : "text-white"}`}>{personaEditable.nombre}</p>
                       <div className="flex flex-wrap gap-2 mt-2">
-                        <span className="text-[9px] font-bold text-emerald-300 bg-emerald-500/15 px-2 py-0.5 rounded-full border border-emerald-500/20">C.C. {personaEditable.cedula || 'N/A'}</span>
-                        <span className="text-[9px] font-bold text-slate-300 bg-slate-800 px-2 py-0.5 rounded-full border border-slate-700">{fmt(personaEditable.valorTurno)}/día</span>
-                        <span className="text-[9px] font-bold text-blue-300 bg-blue-500/10 px-2 py-0.5 rounded-full border border-blue-500/20">{personaEditable.formaPago}</span>
+                        <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full border ${modoClaro ? "text-emerald-700 bg-emerald-100/80 border-emerald-200" : "text-emerald-300 bg-emerald-500/15 border-emerald-500/20"}`}>C.C. {personaEditable.cedula || 'N/A'}</span>
+                        <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full border ${modoClaro ? "text-slate-700 bg-white border-slate-200" : "text-slate-300 bg-slate-800 border-slate-700"}`}>{fmt(personaEditable.valorTurno)}/día</span>
+                        <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full border ${modoClaro ? "text-blue-700 bg-blue-50 border-blue-200" : "text-blue-300 bg-blue-500/10 border-blue-500/20"}`}>{personaEditable.formaPago}</span>
                       </div>
                       <div className="mt-3">
-                        <label className="block text-[9px] font-black uppercase tracking-widest text-slate-500 mb-1.5">Cargo / Lugar</label>
+                        <label className={`block text-[9px] font-black uppercase tracking-widest mb-1.5 ${modoClaro ? "text-slate-600" : "text-slate-500"}`}>Cargo / Lugar</label>
                         <select
                           value={personaEditable.cargo}
                           onChange={e => setPersonaEditable(prev => prev ? { ...prev, cargo: e.target.value } : prev)}
-                          className="w-full bg-slate-800/80 border border-slate-600 text-white text-xs font-bold px-3 py-2 rounded-xl outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition-all cursor-pointer"
+                          className={`w-full border text-xs font-bold px-3 py-2 rounded-xl outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition-all cursor-pointer ${modoClaro ? "bg-white border-slate-300 text-slate-900" : "bg-slate-800/80 border-slate-600 text-white"}`}
                         >
                           {CARGOS.map(c => (
-                            <option key={c} value={c} className="bg-slate-900">{c}</option>
+                            <option key={c} value={c} className={modoClaro ? "bg-white text-slate-900" : "bg-slate-900"}>{c}</option>
                           ))}
                         </select>
                       </div>
                     </div>
-                    <button onClick={limpiar} className="text-slate-600 hover:text-red-400 transition-colors p-1.5 hover:bg-slate-800 rounded-xl self-start"><X size={16} /></button>
+                    <button onClick={limpiar} className={`transition-colors p-1.5 rounded-xl self-start ${modoClaro ? "text-slate-400 hover:text-red-500 hover:bg-white/80" : "text-slate-600 hover:text-red-400 hover:bg-slate-800"}`}><X size={16} /></button>
                   </div>
                 </div>
               )}
@@ -1738,37 +1775,37 @@ export const LiquidacionPersonal: React.FC = () => {
                 {/* Días y turnos */}
                 <div className={`border rounded-2xl p-6 transition-colors duration-300 ${modoClaro ? "bg-white border-gray-200 shadow-sm" : "bg-slate-900/80 border-slate-800"}`}>
                   <div className="flex items-center gap-3 mb-5">
-                    <div className="w-8 h-8 rounded-xl bg-yellow-500/10 border border-yellow-500/20 flex items-center justify-center">
-                      <Calendar size={14} className="text-yellow-400" />
+                    <div className={`w-8 h-8 rounded-xl border flex items-center justify-center ${modoClaro ? "bg-amber-50 border-amber-200" : "bg-yellow-500/10 border-yellow-500/20"}`}>
+                      <Calendar size={14} className={modoClaro ? "text-amber-600" : "text-yellow-400"} />
                     </div>
-                    <h3 className="font-black text-base">Días y Turnos</h3>
+                    <h3 className={`font-black text-base ${modoClaro ? "text-slate-900" : "text-white"}`}>Días y Turnos</h3>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <NumField label="Días de turno" value={form.diasTurno} onChange={v => set('diasTurno', v)} hint={`→ ${fmt(form.diasTurno * personaSeleccionada.valorTurno)}`} />
-                    <NumField label="Turnos adicionales" value={form.turnosAdicionales} onChange={v => set('turnosAdicionales', v)} hint={`→ ${fmt(form.turnosAdicionales * personaSeleccionada.valorTurno)}`} />
-                    <NumField label="Horas adicionales" value={form.horasAdicionales} onChange={v => set('horasAdicionales', v)} hint={`${fmt(personaSeleccionada.valorHoraAdicional)}/h → ${fmt(form.horasAdicionales * personaSeleccionada.valorHoraAdicional)}`} />
+                    <NumField modoClaro={modoClaro} label="Días de turno" value={form.diasTurno} onChange={v => set('diasTurno', v)} hint={`→ ${fmt(form.diasTurno * personaSeleccionada.valorTurno)}`} />
+                    <NumField modoClaro={modoClaro} label="Turnos adicionales" value={form.turnosAdicionales} onChange={v => set('turnosAdicionales', v)} hint={`→ ${fmt(form.turnosAdicionales * personaSeleccionada.valorTurno)}`} />
+                    <NumField modoClaro={modoClaro} label="Horas adicionales" value={form.horasAdicionales} onChange={v => set('horasAdicionales', v)} hint={`${fmt(personaSeleccionada.valorHoraAdicional)}/h → ${fmt(form.horasAdicionales * personaSeleccionada.valorHoraAdicional)}`} />
                   </div>
                 </div>
 
                 {/* Descuentos */}
                 <div className={`border rounded-2xl p-6 transition-colors duration-300 ${modoClaro ? "bg-white border-gray-200 shadow-sm" : "bg-slate-900/80 border-slate-800"}`}>
                   <div className="flex items-center gap-3 mb-5">
-                    <div className="w-8 h-8 rounded-xl bg-red-500/10 border border-red-500/20 flex items-center justify-center">
-                      <MinusCircle size={14} className="text-red-400" />
+                    <div className={`w-8 h-8 rounded-xl border flex items-center justify-center ${modoClaro ? "bg-red-50 border-red-200" : "bg-red-500/10 border-red-500/20"}`}>
+                      <MinusCircle size={14} className={modoClaro ? "text-red-600" : "text-red-400"} />
                     </div>
-                    <h3 className="font-black text-base">Descuentos</h3>
+                    <h3 className={`font-black text-base ${modoClaro ? "text-slate-900" : "text-white"}`}>Descuentos</h3>
                   </div>
                   <div className="space-y-3">
-                    <ToggleRow active={form.tieneDescuentoSeguridad} onToggle={() => set('tieneDescuentoSeguridad', !form.tieneDescuentoSeguridad)}
+                    <ToggleRow modoClaro={modoClaro} active={form.tieneDescuentoSeguridad} onToggle={() => set('tieneDescuentoSeguridad', !form.tieneDescuentoSeguridad)}
                       label={`Seguridad Social (Días: ${diasARLCalculados ?? '...'})`} sublabel={`Prorrateo por defecto (30 días): ${fmt(DESCUENTO_SEG_SOCIAL_FULL)}`}
-                      iconEl={<Shield size={15} className={form.tieneDescuentoSeguridad ? 'text-blue-300' : 'text-slate-500'} />}
-                      accentClass="bg-blue-500/20 border border-blue-500/20" />
+                      iconEl={<Shield size={15} className={form.tieneDescuentoSeguridad ? (modoClaro ? 'text-blue-600' : 'text-blue-300') : 'text-slate-500'} />}
+                      accentClass={modoClaro ? "bg-blue-100 border border-blue-200" : "bg-blue-500/20 border border-blue-500/20"} />
                     {form.tieneDescuentoSeguridad && (
-                      <div className="pl-4 pr-4 py-4 mt-1 bg-blue-500/5 rounded-2xl border border-blue-500/10 grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className={`pl-4 pr-4 py-4 mt-1 rounded-2xl border grid grid-cols-1 md:grid-cols-2 gap-4 ${modoClaro ? "bg-blue-50/70 border-blue-200" : "bg-blue-500/5 border-blue-500/10"}`}>
                         <div className="flex flex-col gap-1">
-                          <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Mes de ARL / Remesas</label>
+                          <label className={`text-[11px] font-bold uppercase tracking-wider ${modoClaro ? "text-slate-600" : "text-slate-400"}`}>Mes de ARL / Remesas</label>
                           <select 
-                            className="bg-slate-900 border border-slate-700 text-white text-sm rounded-xl px-3 py-2 outline-none focus:border-blue-500 transition-colors w-full"
+                            className={`border text-sm rounded-xl px-3 py-2 outline-none focus:border-blue-500 transition-colors w-full font-semibold ${modoClaro ? "bg-white border-slate-300 text-slate-900" : "bg-slate-900 border-slate-700 text-white"}`}
                             value={mesSeleccionadoARL}
                             onChange={async (e) => {
                               const nuevoMes = parseInt(e.target.value);
@@ -1799,6 +1836,7 @@ export const LiquidacionPersonal: React.FC = () => {
                           </select>
                         </div>
                         <NumField 
+                           modoClaro={modoClaro}
                            label="Días a descontar (editable)" 
                            value={diasARLCalculados || 30} 
                            onChange={d => {
@@ -1807,36 +1845,36 @@ export const LiquidacionPersonal: React.FC = () => {
                            }} 
                            min={0} 
                         />
-                        <NumField label="Monto total a descontar" value={form.valorDescuentoSeguridad} onChange={v => set('valorDescuentoSeguridad', v)} prefix="$" />
+                        <NumField modoClaro={modoClaro} label="Monto total a descontar" value={form.valorDescuentoSeguridad} onChange={v => set('valorDescuentoSeguridad', v)} prefix="$" />
                         <div className="md:col-span-2">
-                           <p className="text-[10px] text-blue-400 font-semibold mt-[-5px]">
+                           <p className={`text-[10px] font-semibold mt-[-5px] ${modoClaro ? "text-blue-700" : "text-blue-400"}`}>
                              Si el trabajador faltó o trabajó días esporádicos, modifica los días arriba. El monto se calculará automáticamente limitando la base de 30 días.
                            </p>
                         </div>
                       </div>
                     )}
-                    <ToggleRow active={form.tieneDescuentoPrestamo} onToggle={() => set('tieneDescuentoPrestamo', !form.tieneDescuentoPrestamo)}
+                    <ToggleRow modoClaro={modoClaro} active={form.tieneDescuentoPrestamo} onToggle={() => set('tieneDescuentoPrestamo', !form.tieneDescuentoPrestamo)}
                       label="Préstamos y Aportes" sublabel={`Por defecto: ${fmt(DESCUENTO_PRESTAMOS_DEFAULT)}`}
-                      iconEl={<CreditCard size={15} className={form.tieneDescuentoPrestamo ? 'text-orange-300' : 'text-slate-500'} />}
-                      accentClass="bg-orange-500/20 border border-orange-500/20" />
+                      iconEl={<CreditCard size={15} className={form.tieneDescuentoPrestamo ? (modoClaro ? 'text-orange-600' : 'text-orange-300') : 'text-slate-500'} />}
+                      accentClass={modoClaro ? "bg-orange-100 border border-orange-200" : "bg-orange-500/20 border border-orange-500/20"} />
                     {form.tieneDescuentoPrestamo && (
-                      <div className="pl-2 pt-1"><NumField label="Monto préstamos" value={form.valorDescuentoPrestamo} onChange={v => set('valorDescuentoPrestamo', v)} prefix="$" /></div>
+                      <div className="pl-2 pt-1"><NumField modoClaro={modoClaro} label="Monto préstamos" value={form.valorDescuentoPrestamo} onChange={v => set('valorDescuentoPrestamo', v)} prefix="$" /></div>
                     )}
-                    <ToggleRow active={form.tieneBono} onToggle={() => set('tieneBono', !form.tieneBono)}
+                    <ToggleRow modoClaro={modoClaro} active={form.tieneBono} onToggle={() => set('tieneBono', !form.tieneBono)}
                       label="Bono / Adicional" sublabel="Monto extra opcional (no se guarda en BD)"
-                      iconEl={<Sparkles size={15} className={form.tieneBono ? 'text-purple-300' : 'text-slate-500'} />}
-                      accentClass="bg-purple-500/20 border border-purple-500/20" />
+                      iconEl={<Sparkles size={15} className={form.tieneBono ? (modoClaro ? 'text-purple-600' : 'text-purple-300') : 'text-slate-500'} />}
+                      accentClass={modoClaro ? "bg-purple-100 border border-purple-200" : "bg-purple-500/20 border border-purple-500/20"} />
                     {form.tieneBono && (
                       <div className="pl-2 pt-1 flex flex-col gap-3">
-                        <NumField label="Valor bono / adicional" value={form.valorBono} onChange={v => set('valorBono', v)} prefix="$" />
+                        <NumField modoClaro={modoClaro} label="Valor bono / adicional" value={form.valorBono} onChange={v => set('valorBono', v)} prefix="$" />
                         <div className="group">
-                          <label className="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2 group-focus-within:text-purple-400 transition-colors">Descripción del bono</label>
+                          <label className={`block text-[10px] font-black uppercase tracking-widest mb-2 transition-colors ${modoClaro ? "text-slate-600 group-focus-within:text-purple-600" : "text-slate-400 group-focus-within:text-purple-400"}`}>Descripción del bono</label>
                           <input
                             type="text"
                             placeholder="Ej: Transporte, Alimentación, Prima…"
                             value={form.descripcionBono}
                             onChange={e => set('descripcionBono', e.target.value)}
-                            className="w-full px-4 py-3 bg-slate-800/60 border border-slate-700 rounded-xl text-white text-sm font-semibold placeholder:text-slate-600 outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-all"
+                            className={`w-full px-4 py-3 border rounded-xl text-sm font-semibold outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-all ${modoClaro ? "bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400 focus:bg-white" : "bg-slate-800/60 border-slate-700 text-white placeholder:text-slate-600"}`}
                           />
                         </div>
                       </div>
@@ -1847,19 +1885,19 @@ export const LiquidacionPersonal: React.FC = () => {
                 {/* Ajustar valores */}
                 <div className={`border rounded-2xl p-6 transition-colors duration-300 ${modoClaro ? "bg-white border-gray-200 shadow-sm" : "bg-slate-900/80 border-slate-800"}`}>
                   <div className="flex items-center gap-3 mb-5">
-                    <div className="w-8 h-8 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center">
-                      <TrendingUp size={14} className="text-purple-400" />
+                    <div className={`w-8 h-8 rounded-xl border flex items-center justify-center ${modoClaro ? "bg-purple-50 border-purple-200" : "bg-purple-500/10 border-purple-500/20"}`}>
+                      <TrendingUp size={14} className={modoClaro ? "text-purple-600" : "text-purple-400"} />
                     </div>
                     <div>
-                      <h3 className="font-black text-base">Ajustar Valores</h3>
-                      <p className="text-[10px] text-slate-600 mt-0.5">Edición manual para este cálculo</p>
+                      <h3 className={`font-black text-base ${modoClaro ? "text-slate-900" : "text-white"}`}>Ajustar Valores</h3>
+                      <p className={`text-[10px] mt-0.5 ${modoClaro ? "text-slate-500" : "text-slate-600"}`}>Edición manual para este cálculo</p>
                     </div>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <NumField label="Valor turno" value={personaEditable?.valorTurno || 0} onChange={v => setPersonaEditable(prev => prev ? { ...prev, valorTurno: v, valorHoraAdicional: v > 0 ? Math.round(v / 8) : prev.valorHoraAdicional } : prev)} prefix="$" />
-                    <NumField label="Hora adicional" value={personaEditable?.valorHoraAdicional || 0} onChange={v => setPersonaEditable(prev => prev ? { ...prev, valorHoraAdicional: v } : prev)} prefix="$" />
+                    <NumField modoClaro={modoClaro} label="Valor turno" value={personaEditable?.valorTurno || 0} onChange={v => setPersonaEditable(prev => prev ? { ...prev, valorTurno: v, valorHoraAdicional: v > 0 ? Math.round(v / 8) : prev.valorHoraAdicional } : prev)} prefix="$" />
+                    <NumField modoClaro={modoClaro} label="Hora adicional" value={personaEditable?.valorHoraAdicional || 0} onChange={v => setPersonaEditable(prev => prev ? { ...prev, valorHoraAdicional: v } : prev)} prefix="$" />
                     <div className="group">
-                      <label className="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">Forma de Pago</label>
+                      <label className={`block text-[10px] font-black uppercase tracking-widest mb-2 ${modoClaro ? "text-slate-600" : "text-slate-400"}`}>Forma de Pago</label>
                       <select value={personaEditable?.formaPago || ''} onChange={e => {
                         const nuevoBanco = e.target.value;
                         const trabajadorActual = personasActivas.find(p => p.cedula === personaEditable?.cedula);
@@ -1868,20 +1906,20 @@ export const LiquidacionPersonal: React.FC = () => {
                           : (personaEditable?.numeroCuenta || '');
                         setPersonaEditable(prev => prev ? { ...prev, formaPago: nuevoBanco, numeroCuenta: nuevaCuenta } : prev);
                       }}
-                        className="w-full px-4 py-3.5 bg-slate-800/60 border border-slate-700 rounded-xl text-white font-bold text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none transition-all">
+                        className={`w-full px-4 py-3.5 border rounded-xl font-bold text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none transition-all ${modoClaro ? "bg-slate-50 border-slate-200 text-slate-900 focus:bg-white" : "bg-slate-800/60 border-slate-700 text-white"}`}>
                         <option value="">Seleccionar banco</option>
                         {['Bancolombia','Nequi','Daviplata','Davivienda','BBVA','Banco de Bogotá','Banco Popular','AV Villas','Caja Social','Transferencia','Efectivo'].map(b => <option key={b} value={b}>{b}</option>)}
                       </select>
                     </div>
                     {personaEditable?.formaPago !== 'Efectivo' && (
                       <div className="group">
-                        <label className="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">No. Cuenta / Celular</label>
+                        <label className={`block text-[10px] font-black uppercase tracking-widest mb-2 ${modoClaro ? "text-slate-600" : "text-slate-400"}`}>No. Cuenta / Celular</label>
                         <input
                           type="text"
                           placeholder="Ej: 3001234567"
                           value={personaEditable?.numeroCuenta || ''}
                           onChange={e => setPersonaEditable(prev => prev ? { ...prev, numeroCuenta: e.target.value } : prev)}
-                          className="w-full px-4 py-3.5 bg-slate-800/60 border border-slate-700 rounded-xl text-white font-mono font-bold text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none transition-all"
+                          className={`w-full px-4 py-3.5 border rounded-xl font-mono font-bold text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none transition-all ${modoClaro ? "bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400 focus:bg-white" : "bg-slate-800/60 border-slate-700 text-white placeholder:text-slate-500"}`}
                         />
                       </div>
                     )}
@@ -1890,14 +1928,14 @@ export const LiquidacionPersonal: React.FC = () => {
 
                 {/* Observaciones */}
                 <div>
-                  <label className="block text-[10px] font-black uppercase tracking-widest text-slate-500 mb-2">Observaciones <span className="text-slate-700 normal-case font-normal">(opcional)</span></label>
+                  <label className={`block text-[10px] font-black uppercase tracking-widest mb-2 ${modoClaro ? "text-slate-600" : "text-slate-500"}`}>Observaciones <span className={`normal-case font-normal ${modoClaro ? "text-slate-400" : "text-slate-700"}`}>(opcional)</span></label>
                   <textarea value={form.observaciones} onChange={e => set('observaciones', e.target.value)} placeholder="Notas adicionales…" rows={2}
-                    className="w-full px-4 py-3.5 bg-slate-900/80 border border-slate-800 rounded-xl text-white font-medium text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 outline-none transition-all resize-none placeholder:text-slate-700" />
+                    className={`w-full px-4 py-3.5 border rounded-xl font-medium text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 outline-none transition-all resize-none ${modoClaro ? "bg-white border-slate-200 text-slate-900 placeholder:text-slate-400 shadow-sm" : "bg-slate-900/80 border-slate-800 text-white placeholder:text-slate-700"}`} />
                 </div>
 
                 {/* Calcular */}
                 <button onClick={handleCalcular}
-                  className="w-full group relative overflow-hidden bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white py-4 px-8 rounded-2xl font-black text-base flex items-center justify-center gap-3 shadow-xl shadow-emerald-900/40 transition-all duration-300 active:scale-[0.98]">
+                  className={`w-full group relative overflow-hidden bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white py-4 px-8 rounded-2xl font-black text-base flex items-center justify-center gap-3 shadow-xl transition-all duration-300 active:scale-[0.98] ${modoClaro ? "shadow-emerald-500/25" : "shadow-emerald-900/40"}`}>
                   <div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity" />
                   <Calculator size={20} strokeWidth={2.5} />
                   <span>Calcular {modoInforme === 'privado' ? '(Privado 🔒)' : 'Liquidación'}</span>
@@ -1911,84 +1949,84 @@ export const LiquidacionPersonal: React.FC = () => {
           {/* Columna resultado */}
           <div className="space-y-5">
             {res && personaEditable ? (
-              <div className="bg-slate-900/80 border border-slate-700 rounded-2xl overflow-hidden">
+              <div className={`border rounded-2xl overflow-hidden transition-colors duration-300 ${modoClaro ? "bg-white border-gray-200 shadow-sm" : "bg-slate-900/80 border-slate-700"}`}>
                 <div className="h-1 bg-gradient-to-r from-emerald-400 via-teal-500 to-emerald-600" />
                 <div className="p-6 space-y-5">
                   <div className="flex items-center gap-3">
-                    <CheckCircle size={18} className="text-emerald-400 shrink-0" />
+                    <CheckCircle size={18} className={`shrink-0 ${modoClaro ? "text-emerald-600" : "text-emerald-400"}`} />
                     <div>
-                      <p className="font-black text-white text-base leading-tight">{personaEditable.nombre}</p>
+                      <p className={`font-black text-base leading-tight ${modoClaro ? "text-slate-900" : "text-white"}`}>{personaEditable.nombre}</p>
                       <p className="text-[10px] text-slate-500 mt-0.5">{new Date().toLocaleDateString('es-CO')} · {personaEditable.formaPago}</p>
                     </div>
                   </div>
-                  <div className="bg-slate-800/50 rounded-xl p-4 space-y-2.5">
+                  <div className={`rounded-xl p-4 space-y-2.5 ${modoClaro ? "bg-slate-50 border border-slate-100" : "bg-slate-800/50"}`}>
                     <div className="flex justify-between items-center text-sm">
-                      <span className="text-slate-400">Turnos regulares <span className="text-slate-600">({form.diasTurno}d)</span></span>
-                      <span className="font-bold text-white">{fmt(res.subtotalTurnos)}</span>
+                      <span className={modoClaro ? "text-slate-600" : "text-slate-400"}>Turnos regulares <span className={modoClaro ? "text-slate-400" : "text-slate-600"}>({form.diasTurno}d)</span></span>
+                      <span className={`font-bold ${modoClaro ? "text-slate-900" : "text-white"}`}>{fmt(res.subtotalTurnos)}</span>
                     </div>
                     {res.subtotalTurnosAdicionales > 0 && (
                       <div className="flex justify-between items-center text-sm">
-                        <span className="text-slate-400">Turnos adicionales <span className="text-slate-600">({form.turnosAdicionales})</span></span>
-                        <span className="font-bold text-white">{fmt(res.subtotalTurnosAdicionales)}</span>
+                        <span className={modoClaro ? "text-slate-600" : "text-slate-400"}>Turnos adicionales <span className={modoClaro ? "text-slate-400" : "text-slate-600"}>({form.turnosAdicionales})</span></span>
+                        <span className={`font-bold ${modoClaro ? "text-slate-900" : "text-white"}`}>{fmt(res.subtotalTurnosAdicionales)}</span>
                       </div>
                     )}
                     {res.subtotalHoras > 0 && (
                       <div className="flex justify-between items-center text-sm">
-                        <span className="text-slate-400">Horas adicionales <span className="text-slate-600">({form.horasAdicionales}h)</span></span>
-                        <span className="font-bold text-white">{fmt(res.subtotalHoras)}</span>
+                        <span className={modoClaro ? "text-slate-600" : "text-slate-400"}>Horas adicionales <span className={modoClaro ? "text-slate-400" : "text-slate-600"}>({form.horasAdicionales}h)</span></span>
+                        <span className={`font-bold ${modoClaro ? "text-slate-900" : "text-white"}`}>{fmt(res.subtotalHoras)}</span>
                       </div>
                     )}
                     {res.bono > 0 && (
                       <div className="flex justify-between items-center text-sm">
-                        <span className="text-purple-400 flex items-center gap-1.5">
+                        <span className={`flex items-center gap-1.5 ${modoClaro ? "text-purple-700" : "text-purple-400"}`}>
                           <Sparkles size={12} />
                           Bono / Adicional
-                          {form.descripcionBono && <span className="text-[10px] text-purple-500 font-normal ml-1">({form.descripcionBono})</span>}
+                          {form.descripcionBono && <span className={`text-[10px] font-normal ml-1 ${modoClaro ? "text-purple-500" : "text-purple-500"}`}>({form.descripcionBono})</span>}
                         </span>
-                        <span className="font-bold text-purple-300">+{fmt(res.bono)}</span>
+                        <span className={`font-bold ${modoClaro ? "text-purple-700" : "text-purple-300"}`}>+{fmt(res.bono)}</span>
                       </div>
                     )}
-                    <div className="border-t border-slate-700 pt-2.5 flex justify-between items-center">
-                      <span className="text-slate-300 font-bold text-sm">Total bruto</span>
-                      <span className="font-black text-white">{fmt(res.totalBruto)}</span>
+                    <div className={`border-t pt-2.5 flex justify-between items-center ${modoClaro ? "border-slate-200" : "border-slate-700"}`}>
+                      <span className={`font-bold text-sm ${modoClaro ? "text-slate-700" : "text-slate-300"}`}>Total bruto</span>
+                      <span className={`font-black ${modoClaro ? "text-slate-900" : "text-white"}`}>{fmt(res.totalBruto)}</span>
                     </div>
                   </div>
 
                   {/* Bloque de ARL (Descuento de Bruto) */}
                   {res.descuentoSeguridad > 0 && (
-                    <div className="bg-blue-500/10 border border-blue-500/20 rounded-2xl p-4 flex justify-between items-center">
-                      <div className="flex items-center gap-2.5 text-blue-400">
-                        <div className="w-7 h-7 bg-blue-500/10 rounded-lg flex items-center justify-center border border-blue-500/20">
+                    <div className={`border rounded-2xl p-4 flex justify-between items-center ${modoClaro ? "bg-blue-50 border-blue-200" : "bg-blue-500/10 border-blue-500/20"}`}>
+                      <div className={`flex items-center gap-2.5 ${modoClaro ? "text-blue-700" : "text-blue-400"}`}>
+                        <div className={`w-7 h-7 rounded-lg flex items-center justify-center border ${modoClaro ? "bg-blue-100 border-blue-200" : "bg-blue-500/10 border-blue-500/20"}`}>
                           <Shield size={14} />
                         </div>
                         <div className="flex flex-col">
                           <span className="text-[10px] font-black uppercase tracking-widest leading-none">Descuento ARL</span>
-                          <span className="text-[8px] font-bold text-blue-500/60 uppercase mt-0.5">Saldado en Bruto</span>
+                          <span className={`text-[8px] font-bold uppercase mt-0.5 ${modoClaro ? "text-blue-500" : "text-blue-500/60"}`}>Saldado en Bruto</span>
                         </div>
                       </div>
-                      <span className="font-black text-blue-400 text-sm tracking-tight">−{fmt(res.descuentoSeguridad)}</span>
+                      <span className={`font-black text-sm tracking-tight ${modoClaro ? "text-blue-700" : "text-blue-400"}`}>−{fmt(res.descuentoSeguridad)}</span>
                     </div>
                   )}
 
                   {res.descuentoPrestamo > 0 && (
-                    <div className="bg-slate-800/40 border border-slate-700/50 rounded-2xl p-4 space-y-2.5">
+                    <div className={`border rounded-2xl p-4 space-y-2.5 ${modoClaro ? "bg-orange-50/70 border-orange-200" : "bg-slate-800/40 border-slate-700/50"}`}>
                       <div className="flex justify-between items-center text-sm">
-                        <span className="text-slate-400 flex items-center gap-2"><CreditCard size={12} className="text-orange-400" />Préstamos</span>
-                        <span className="font-bold text-orange-300">−{fmt(res.descuentoPrestamo)}</span>
+                        <span className={`flex items-center gap-2 ${modoClaro ? "text-slate-600" : "text-slate-400"}`}><CreditCard size={12} className={modoClaro ? "text-orange-600" : "text-orange-400"} />Préstamos</span>
+                        <span className={`font-bold ${modoClaro ? "text-orange-700" : "text-orange-300"}`}>−{fmt(res.descuentoPrestamo)}</span>
                       </div>
-                      <div className="pt-2 border-t border-slate-700/50 flex justify-between text-sm">
-                        <span className="text-slate-300 font-black uppercase text-[10px] tracking-widest">Total Descuentos</span>
-                        <span className="font-black text-orange-400">−{fmt(res.totalDescuentos)}</span>
+                      <div className={`pt-2 border-t flex justify-between text-sm ${modoClaro ? "border-orange-200" : "border-slate-700/50"}`}>
+                        <span className={`font-black uppercase text-[10px] tracking-widest ${modoClaro ? "text-slate-700" : "text-slate-300"}`}>Total Descuentos</span>
+                        <span className={`font-black ${modoClaro ? "text-orange-700" : "text-orange-400"}`}>−{fmt(res.totalDescuentos)}</span>
                       </div>
                     </div>
                   )}
-                  <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 p-5 shadow-xl shadow-emerald-900/40">
+                  <div className={`relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 p-5 shadow-xl ${modoClaro ? "shadow-emerald-500/25" : "shadow-emerald-900/40"}`}>
                     <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/2 pointer-events-none" />
                     <div className="relative flex items-end justify-between">
                       <div>
                         <p className="text-emerald-100 text-[9px] font-black uppercase tracking-widest">Neto a Pagar</p>
                         <p className="text-white text-4xl font-black mt-1 tracking-tight">{fmt(res.neto)}</p>
-                        <p className="text-emerald-200 text-xs font-semibold mt-2">{personaEditable.cedula ? `C.C. ${personaEditable.cedula}` : 'Sin cédula'}</p>
+                        <p className="text-emerald-100 text-xs font-semibold mt-2">{personaEditable.cedula ? `C.C. ${personaEditable.cedula}` : 'Sin cédula'}</p>
                       </div>
                       <div className="bg-white/15 rounded-xl px-3 py-2 text-right">
                         <p className="text-emerald-100 text-[9px] font-bold uppercase">Banco</p>
@@ -2000,7 +2038,11 @@ export const LiquidacionPersonal: React.FC = () => {
                   {/* Botón Ver Operaciones */}
                   <button 
                     onClick={() => setMostrarDesglose(!mostrarDesglose)}
-                    className={`w-full flex items-center justify-center gap-2 py-3 rounded-xl border font-black text-[10px] uppercase tracking-widest transition-all ${mostrarDesglose ? 'bg-slate-800 border-slate-600 text-emerald-400' : 'bg-slate-800/40 border-slate-800 text-slate-500 hover:text-emerald-400 hover:border-emerald-500/30'}`}
+                    className={`w-full flex items-center justify-center gap-2 py-3 rounded-xl border font-black text-[10px] uppercase tracking-widest transition-all ${
+                      modoClaro
+                        ? mostrarDesglose ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-slate-50 border-slate-200 text-slate-600 hover:text-emerald-700 hover:border-emerald-300'
+                        : mostrarDesglose ? 'bg-slate-800 border-slate-600 text-emerald-400' : 'bg-slate-800/40 border-slate-800 text-slate-500 hover:text-emerald-400 hover:border-emerald-500/30'
+                    }`}
                   >
                     {mostrarDesglose ? <ChevronUp size={14} /> : <ListTree size={14} />}
                     {mostrarDesglose ? 'Ocultar Operaciones' : 'Ver Operaciones'}
@@ -2008,39 +2050,39 @@ export const LiquidacionPersonal: React.FC = () => {
 
                   {/* Sección Desglose */}
                   {mostrarDesglose && res.operaciones && (
-                    <div className="bg-slate-950/50 border border-slate-800 rounded-2xl p-5 space-y-4 animate-in fade-in slide-in-from-top-2 duration-300">
+                    <div className={`border rounded-2xl p-5 space-y-4 animate-in fade-in slide-in-from-top-2 duration-300 ${modoClaro ? "bg-slate-50 border-slate-200" : "bg-slate-950/50 border-slate-800"}`}>
                       <div className="flex items-center gap-2 mb-2">
-                        <Calculator size={14} className="text-emerald-500" />
-                        <span className="text-[10px] font-black text-white uppercase tracking-widest">Desglose Matemático</span>
+                        <Calculator size={14} className={modoClaro ? "text-emerald-600" : "text-emerald-500"} />
+                        <span className={`text-[10px] font-black uppercase tracking-widest ${modoClaro ? "text-slate-800" : "text-white"}`}>Desglose Matemático</span>
                       </div>
                       
                       <div className="space-y-3 font-mono text-[11px]">
                         <div className="space-y-1">
                           <p className="text-slate-500 uppercase text-[9px] font-bold tracking-tighter">Turnos:</p>
-                          <p className="text-slate-300">{res.operaciones.turnos}</p>
-                          {res.subtotalTurnosAdicionales > 0 && <p className="text-slate-300">{res.operaciones.turnosAdicionales}</p>}
+                          <p className={modoClaro ? "text-slate-700" : "text-slate-300"}>{res.operaciones.turnos}</p>
+                          {res.subtotalTurnosAdicionales > 0 && <p className={modoClaro ? "text-slate-700" : "text-slate-300"}>{res.operaciones.turnosAdicionales}</p>}
                         </div>
 
                         {res.subtotalHoras > 0 && (
                           <div className="space-y-1">
                             <p className="text-slate-500 uppercase text-[9px] font-bold tracking-tighter">Horas Adicionales:</p>
-                            <p className="text-slate-300">{res.operaciones.horas}</p>
+                            <p className={modoClaro ? "text-slate-700" : "text-slate-300"}>{res.operaciones.horas}</p>
                           </div>
                         )}
 
                         <div className="space-y-1">
                           <p className="text-slate-500 uppercase text-[9px] font-bold tracking-tighter">Total Bruto:</p>
-                          <p className="text-slate-300 text-wrap leading-relaxed">{res.operaciones.bruto}</p>
+                          <p className={`text-wrap leading-relaxed ${modoClaro ? "text-slate-700" : "text-slate-300"}`}>{res.operaciones.bruto}</p>
                         </div>
 
                         <div className="space-y-1">
                           <p className="text-slate-500 uppercase text-[9px] font-bold tracking-tighter">Descuentos:</p>
-                          <p className="text-slate-300">{res.operaciones.descuentos}</p>
+                          <p className={modoClaro ? "text-slate-700" : "text-slate-300"}>{res.operaciones.descuentos}</p>
                         </div>
 
-                        <div className="pt-2 border-t border-slate-800">
-                          <p className="text-emerald-500 uppercase text-[9px] font-bold tracking-tighter">Cálculo Final:</p>
-                          <p className="text-white font-bold">{res.operaciones.neto}</p>
+                        <div className={`pt-2 border-t ${modoClaro ? "border-slate-200" : "border-slate-800"}`}>
+                          <p className={`uppercase text-[9px] font-bold tracking-tighter ${modoClaro ? "text-emerald-600" : "text-emerald-500"}`}>Cálculo Final:</p>
+                          <p className={`font-bold ${modoClaro ? "text-slate-900" : "text-white"}`}>{res.operaciones.neto}</p>
                         </div>
                       </div>
                     </div>
@@ -2048,83 +2090,87 @@ export const LiquidacionPersonal: React.FC = () => {
 
                   {form.observaciones && (
                     <p className="text-slate-500 text-xs italic flex items-start gap-2">
-                      <AlertCircle size={12} className="shrink-0 mt-0.5 text-slate-600" />{form.observaciones}
+                      <AlertCircle size={12} className={`shrink-0 mt-0.5 ${modoClaro ? "text-slate-400" : "text-slate-600"}`} />{form.observaciones}
                     </p>
                   )}
                 </div>
               </div>
             ) : (
               !personaSeleccionada && (
-                <div className="bg-slate-900/40 border border-slate-800/60 border-dashed rounded-2xl p-10 text-center">
-                  <div className="w-16 h-16 rounded-2xl bg-slate-800/60 flex items-center justify-center mx-auto mb-4">
-                    <Calculator size={28} className="text-slate-600" />
+                <div className={`border border-dashed rounded-2xl p-10 text-center transition-colors duration-300 ${modoClaro ? "bg-white border-slate-300" : "bg-slate-900/40 border-slate-800/60"}`}>
+                  <div className={`w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4 ${modoClaro ? "bg-slate-100" : "bg-slate-800/60"}`}>
+                    <Calculator size={28} className={modoClaro ? "text-slate-400" : "text-slate-600"} />
                   </div>
-                  <p className="font-bold text-slate-500">Selecciona un trabajador</p>
-                  <p className="text-sm text-slate-700 mt-1">El resultado aparecerá aquí</p>
+                  <p className={`font-bold ${modoClaro ? "text-slate-600" : "text-slate-500"}`}>Selecciona un trabajador</p>
+                  <p className={`text-sm mt-1 ${modoClaro ? "text-slate-400" : "text-slate-700"}`}>El resultado aparecerá aquí</p>
                 </div>
               )
             )}
 
             {/* Resumen global */}
             {historialActivo.length > 0 && (
-              <div className={`border rounded-2xl p-5 space-y-4 ${modoClaro ? "bg-white border-gray-200 shadow-sm" : "bg-slate-900/80 border-slate-800"}`}>
+              <div className={`border rounded-2xl p-5 space-y-4 transition-colors duration-300 ${modoClaro ? "bg-white border-gray-200 shadow-sm" : "bg-slate-900/80 border-slate-800"}`}>
                 <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center">
-                    <BarChart3 size={14} className="text-blue-400" />
+                  <div className={`w-8 h-8 rounded-xl border flex items-center justify-center ${modoClaro ? "bg-blue-50 border-blue-200" : "bg-blue-500/10 border-blue-500/20"}`}>
+                    <BarChart3 size={14} className={modoClaro ? "text-blue-600" : "text-blue-400"} />
                   </div>
-                  <h3 className="font-black text-base">Resumen del Periodo</h3>
+                  <h3 className={`font-black text-base ${modoClaro ? "text-slate-900" : "text-white"}`}>Resumen del Periodo</h3>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   {[
-                    { label: 'Trabajadores', value: String(historialActivo.length), color: 'text-white', sub: 'registros' },
-                    { label: 'Total Turnos', value: String(totalTurnos), color: 'text-white', sub: 'días' },
-                    { label: 'Total Bruto', value: fmt(totalBruto), color: 'text-white', sub: 'antes desc.' },
-                    { label: 'Total Neto', value: fmt(totalNeto), color: 'text-emerald-400', sub: 'a pagar' },
+                    { label: 'Trabajadores', value: String(historialActivo.length), color: modoClaro ? 'text-slate-900' : 'text-white', sub: 'registros' },
+                    { label: 'Total Turnos', value: String(totalTurnos), color: modoClaro ? 'text-slate-900' : 'text-white', sub: 'días' },
+                    { label: 'Total Bruto', value: fmt(totalBruto), color: modoClaro ? 'text-slate-900' : 'text-white', sub: 'antes desc.' },
+                    { label: 'Total Neto', value: fmt(totalNeto), color: modoClaro ? 'text-emerald-600' : 'text-emerald-400', sub: 'a pagar' },
                   ].map((s, i) => (
-                    <div key={i} className="bg-slate-800/50 rounded-xl p-3">
-                      <p className="text-[9px] font-bold text-slate-600 uppercase tracking-widest">{s.label}</p>
+                    <div key={i} className={`rounded-xl p-3 ${modoClaro ? "bg-slate-50 border border-slate-200/80" : "bg-slate-800/50"}`}>
+                      <p className={`text-[9px] font-bold uppercase tracking-widest ${modoClaro ? "text-slate-500" : "text-slate-600"}`}>{s.label}</p>
                       <p className={`font-black text-lg mt-1 ${s.color}`}>{s.value}</p>
-                      <p className="text-[9px] text-slate-600">{s.sub}</p>
+                      <p className={`text-[9px] ${modoClaro ? "text-slate-400" : "text-slate-600"}`}>{s.sub}</p>
                     </div>
                   ))}
                 </div>
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="bg-emerald-500/10 border border-emerald-500/15 rounded-xl p-3">
-                    <p className="text-[9px] font-bold text-emerald-600 uppercase tracking-widest">Pagado</p>
-                    <p className="font-black text-emerald-400 text-base mt-1">{fmt(totalPagado)}</p>
+                  <div className={`border rounded-xl p-3 ${modoClaro ? "bg-emerald-50 border-emerald-200" : "bg-emerald-500/10 border-emerald-500/15"}`}>
+                    <p className={`text-[9px] font-bold uppercase tracking-widest ${modoClaro ? "text-emerald-700" : "text-emerald-600"}`}>Pagado</p>
+                    <p className={`font-black text-base mt-1 ${modoClaro ? "text-emerald-700" : "text-emerald-400"}`}>{fmt(totalPagado)}</p>
                   </div>
-                  <div className="bg-yellow-500/10 border border-yellow-500/15 rounded-xl p-3">
-                    <p className="text-[9px] font-bold text-yellow-600 uppercase tracking-widest">Pendiente</p>
-                    <p className="font-black text-yellow-400 text-base mt-1">{fmt(totalPendiente)}</p>
+                  <div className={`border rounded-xl p-3 ${modoClaro ? "bg-amber-50 border-amber-200" : "bg-yellow-500/10 border-yellow-500/15"}`}>
+                    <p className={`text-[9px] font-bold uppercase tracking-widest ${modoClaro ? "text-amber-700" : "text-yellow-600"}`}>Pendiente</p>
+                    <p className={`font-black text-base mt-1 ${modoClaro ? "text-amber-700" : "text-yellow-400"}`}>{fmt(totalPendiente)}</p>
                   </div>
                 </div>
                 <div className="flex flex-col gap-2 pt-1">
                   <button
                     onClick={sincronizarARLMasivo}
                     disabled={loadingHistorial || historialActivo.length === 0}
-                    className="w-full flex items-center justify-center gap-2.5 bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/30 text-blue-400 hover:text-blue-300 px-4 py-3 rounded-xl font-bold text-sm transition-all shadow-lg shadow-blue-900/10"
+                    className={`w-full flex items-center justify-center gap-2.5 border px-4 py-3 rounded-xl font-bold text-sm transition-all ${modoClaro ? "bg-blue-50 hover:bg-blue-100 border-blue-200 text-blue-700" : "bg-blue-600/20 hover:bg-blue-600/30 border-blue-500/30 text-blue-400 hover:text-blue-300 shadow-lg shadow-blue-900/10"}`}
                     title="Actualizar descuentos de ARL según registros actuales"
                   >
                     <Shield size={16} /> Sincronizar Días (ARL/Remesas)
                   </button>
-                  <button onClick={generarPDF} className="w-full flex items-center justify-center gap-2.5 bg-red-500/15 hover:bg-red-500/25 border border-red-500/25 text-red-400 hover:text-red-300 px-4 py-3 rounded-xl font-bold text-sm transition-all">
+                  <button onClick={generarPDF} className={`w-full flex items-center justify-center gap-2.5 border px-4 py-3 rounded-xl font-bold text-sm transition-all ${modoClaro ? "bg-red-50 hover:bg-red-100 border-red-200 text-red-700" : "bg-red-500/15 hover:bg-red-500/25 border-red-500/25 text-red-400 hover:text-red-300"}`}>
                     <FileText size={16} />Exportar PDF
                   </button>
-                  <button onClick={generarExcelDavivienda} className="w-full flex items-center justify-center gap-2.5 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/25 text-emerald-400 hover:text-emerald-300 px-4 py-3 rounded-xl font-bold text-sm transition-all">
+                  <button onClick={generarExcelDavivienda} className={`w-full flex items-center justify-center gap-2.5 border px-4 py-3 rounded-xl font-bold text-sm transition-all ${modoClaro ? "bg-emerald-50 hover:bg-emerald-100 border-emerald-200 text-emerald-700" : "bg-emerald-500/15 hover:bg-emerald-500/25 border-emerald-500/25 text-emerald-400 hover:text-emerald-300"}`}>
                     <Download size={16} />Excel General
                   </button>
                   
-                  <button onClick={generarPDFARL} className="w-full flex items-center justify-center gap-2.5 bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white px-4 py-3 rounded-xl font-bold text-sm transition-all shadow-lg">
-                    <FileText size={15} className="text-emerald-500" /> Generar PDF ARL
+                  <button onClick={generarPDFARL} className={`w-full flex items-center justify-center gap-2.5 border px-4 py-3 rounded-xl font-bold text-sm transition-all ${modoClaro ? "bg-slate-100 hover:bg-slate-200 border-slate-200 text-slate-700" : "bg-slate-800/80 hover:bg-slate-700 border-slate-700 text-slate-300 hover:text-white shadow-lg"}`}>
+                    <FileText size={15} className={modoClaro ? "text-emerald-600" : "text-emerald-500"} /> Generar PDF ARL
                   </button>
 
                   {/* Excel Davivienda con preview */}
                   <div className="flex gap-1">
-                    <button onClick={generarExcelDavivienda2} className="flex-1 flex items-center justify-center gap-2 bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/25 text-blue-400 hover:text-blue-300 px-3 py-3 rounded-xl font-bold text-sm transition-all">
+                    <button onClick={generarExcelDavivienda2} className={`flex-1 flex items-center justify-center gap-2 border px-3 py-3 rounded-xl font-bold text-sm transition-all ${modoClaro ? "bg-blue-50 hover:bg-blue-100 border-blue-200 text-blue-700" : "bg-blue-500/15 hover:bg-blue-500/25 border-blue-500/25 text-blue-400 hover:text-blue-300"}`}>
                       <Download size={15} />Excel Davivienda
                     </button>
                     <button onClick={() => setMostrarPreviewDavivienda(v => !v)}
-                      className={`px-3 py-3 rounded-xl border font-bold text-xs transition-all ${mostrarPreviewDavivienda ? 'bg-blue-500/30 border-blue-400 text-blue-300' : 'bg-blue-500/10 border-blue-500/25 text-blue-500 hover:text-blue-300'}`}
+                      className={`px-3 py-3 rounded-xl border font-bold text-xs transition-all ${
+                        modoClaro
+                          ? mostrarPreviewDavivienda ? 'bg-blue-100 border-blue-400 text-blue-800' : 'bg-blue-50 border-blue-200 text-blue-600 hover:bg-blue-100'
+                          : mostrarPreviewDavivienda ? 'bg-blue-500/30 border-blue-400 text-blue-300' : 'bg-blue-500/10 border-blue-500/25 text-blue-500 hover:text-blue-300'
+                      }`}
                       title="Ver preview">
                       👁
                     </button>
@@ -2140,16 +2186,16 @@ export const LiquidacionPersonal: React.FC = () => {
                       else { agrupadoDavi.set(ced, { neto: i.resultado.neto, nombre: i.persona.nombre, cuenta: i.persona.numeroCuenta || '' }); }
                     });
                     return (
-                      <div className="bg-slate-800/60 border border-blue-500/20 rounded-xl p-3 space-y-1.5">
-                        <p className="text-[9px] font-black text-blue-400 uppercase tracking-widest mb-2">Preview — {agrupadoDavi.size} personas</p>
-                        {agrupadoDavi.size === 0 && <p className="text-slate-600 text-xs font-semibold">Sin pagados Davivienda</p>}
+                      <div className={`border rounded-xl p-3 space-y-1.5 ${modoClaro ? "bg-slate-50 border-blue-200" : "bg-slate-800/60 border-blue-500/20"}`}>
+                        <p className={`text-[9px] font-black uppercase tracking-widest mb-2 ${modoClaro ? "text-blue-700" : "text-blue-400"}`}>Preview — {agrupadoDavi.size} personas</p>
+                        {agrupadoDavi.size === 0 && <p className={`text-xs font-semibold ${modoClaro ? "text-slate-400" : "text-slate-600"}`}>Sin pagados Davivienda</p>}
                         {Array.from(agrupadoDavi.values()).map((e, i) => (
                           <div key={i} className="flex items-center justify-between gap-2">
                             <div className="min-w-0">
-                              <p className="text-white text-[10px] font-bold truncate">{e.nombre}</p>
+                              <p className={`text-[10px] font-bold truncate ${modoClaro ? "text-slate-900" : "text-white"}`}>{e.nombre}</p>
                               <p className="text-slate-500 text-[9px] font-mono">{e.cuenta || 'Sin cuenta'}</p>
                             </div>
-                            <span className="text-emerald-400 font-black text-[10px] shrink-0">{fmt(e.neto)}</span>
+                            <span className={`font-black text-[10px] shrink-0 ${modoClaro ? "text-emerald-700" : "text-emerald-400"}`}>{fmt(e.neto)}</span>
                           </div>
                         ))}
                       </div>
@@ -2167,9 +2213,9 @@ export const LiquidacionPersonal: React.FC = () => {
                           const count = [...new Set(historialActivo.filter(i => i.estado === 'Pagado' && i.persona.formaPago.toLowerCase().trim() === banco.toLowerCase().trim()).map(i => i.persona.cedula))].length;
                           return (
                             <button key={banco} onClick={() => generarExcelPorBanco(banco)}
-                              className="w-full flex items-center justify-between gap-2 bg-teal-500/10 hover:bg-teal-500/20 border border-teal-500/20 text-teal-400 hover:text-teal-300 px-3 py-2.5 rounded-xl font-bold text-xs transition-all">
+                              className={`w-full flex items-center justify-between gap-2 border px-3 py-2.5 rounded-xl font-bold text-xs transition-all ${modoClaro ? "bg-teal-50 hover:bg-teal-100 border-teal-200 text-teal-800" : "bg-teal-500/10 hover:bg-teal-500/20 border-teal-500/20 text-teal-400 hover:text-teal-300"}`}>
                               <span className="flex items-center gap-2"><Download size={13} />{banco}</span>
-                              <span className="bg-teal-500/20 px-2 py-0.5 rounded-full text-[9px]">{count} pagados</span>
+                              <span className={`px-2 py-0.5 rounded-full text-[9px] ${modoClaro ? "bg-teal-200/70 text-teal-900" : "bg-teal-500/20"}`}>{count} pagados</span>
                             </button>
                           );
                         })}
@@ -2178,16 +2224,16 @@ export const LiquidacionPersonal: React.FC = () => {
                   })()}
 
                   {historialActivo.some(i => i.estado === 'Pendiente') && (
-                    <button onClick={marcarTodoPagado} className="w-full flex items-center justify-center gap-2.5 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/25 text-emerald-400 hover:text-emerald-300 px-4 py-3 rounded-xl font-bold text-sm transition-all">
+                    <button onClick={marcarTodoPagado} className={`w-full flex items-center justify-center gap-2.5 border px-4 py-3 rounded-xl font-bold text-sm transition-all ${modoClaro ? "bg-emerald-50 hover:bg-emerald-100 border-emerald-200 text-emerald-700" : "bg-emerald-500/15 hover:bg-emerald-500/25 border-emerald-500/25 text-emerald-400 hover:text-emerald-300"}`}>
                       <CheckCircle size={15} />Marcar todo pagado
                     </button>
                   )}
                   
-                  <button onClick={reiniciarValoresMasivo} className="w-full flex items-center justify-center gap-2.5 bg-yellow-500/15 hover:bg-yellow-500/25 border border-yellow-500/25 text-yellow-400 hover:text-yellow-300 px-4 py-3 rounded-xl font-bold text-sm transition-all">
+                  <button onClick={reiniciarValoresMasivo} className={`w-full flex items-center justify-center gap-2.5 border px-4 py-3 rounded-xl font-bold text-sm transition-all ${modoClaro ? "bg-amber-50 hover:bg-amber-100 border-amber-200 text-amber-700" : "bg-yellow-500/15 hover:bg-yellow-500/25 border-yellow-500/25 text-yellow-400 hover:text-yellow-300"}`}>
                     <RefreshCw size={15} />Reiniciar valores a cero
                   </button>
 
-                  <button onClick={borrarHistorial} className="w-full flex items-center justify-center gap-2.5 bg-slate-800/60 hover:bg-red-500/10 border border-slate-700 hover:border-red-500/30 text-slate-500 hover:text-red-400 px-4 py-3 rounded-xl font-bold text-sm transition-all">
+                  <button onClick={borrarHistorial} className={`w-full flex items-center justify-center gap-2.5 border px-4 py-3 rounded-xl font-bold text-sm transition-all ${modoClaro ? "bg-slate-100 hover:bg-red-50 border-slate-200 hover:border-red-200 text-slate-600 hover:text-red-600" : "bg-slate-800/60 hover:bg-red-500/10 border-slate-700 hover:border-red-500/30 text-slate-500 hover:text-red-400"}`}>
                     <Trash2 size={15} />Borrar informe
                   </button>
                 </div>
@@ -2201,14 +2247,14 @@ export const LiquidacionPersonal: React.FC = () => {
           <div ref={tablaRef} className={`mt-8 border rounded-2xl overflow-hidden transition-colors duration-300 ${modoClaro ? "bg-white border-gray-200 shadow-sm" : "bg-slate-900/80 border-slate-800"}`}>
             <div className={`px-6 py-5 border-b flex flex-col gap-4 ${modoClaro ? "border-gray-200" : "border-slate-800"}`}>
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center shrink-0">
-                  <FileText size={14} className="text-slate-400" />
+                <div className={`w-8 h-8 rounded-xl border flex items-center justify-center shrink-0 ${modoClaro ? "bg-slate-100 border-slate-200" : "bg-slate-800 border-slate-700"}`}>
+                  <FileText size={14} className={modoClaro ? "text-slate-600" : "text-slate-400"} />
                 </div>
                 <div className="flex-1">
-                  <h3 className={`font-black ${modoClaro ? "text-slate-800" : "text-white"}`}>
+                  <h3 className={`font-black ${modoClaro ? "text-slate-900" : "text-white"}`}>
                     {modoInforme === 'privado' ? '🔒 Informe Privado' : 'Informe General de Liquidaciones'}
                   </h3>
-                  <p className="text-[10px] text-slate-600 mt-0.5">{obtenerPeriodo()} · {historialActivo.filter(item => {
+                  <p className={`text-[10px] mt-0.5 ${modoClaro ? "text-slate-500" : "text-slate-600"}`}>{obtenerPeriodo()} · {historialActivo.filter(item => {
                     const matchNombre = !filtroHistorial || item.persona.nombre.toLowerCase().includes(filtroHistorial.toLowerCase()) || item.persona.cedula.includes(filtroHistorial);
                     const matchCargo = !filtroCargo || item.persona.cargo === filtroCargo;
                     const matchBanco = !filtroBanco || item.persona.formaPago === filtroBanco;
@@ -2217,20 +2263,20 @@ export const LiquidacionPersonal: React.FC = () => {
                 </div>
               </div>
               <div className="flex gap-2 flex-wrap">
-                <div className={`flex items-center gap-2 flex-1 min-w-40 px-3 py-2 rounded-xl border text-xs transition-all ${modoClaro ? "bg-gray-50 border-gray-200" : "bg-slate-800/60 border-slate-700"}`}>
-                  <Search size={12} className="text-slate-500 shrink-0" />
+                <div className={`flex items-center gap-2 flex-1 min-w-40 px-3 py-2 rounded-xl border text-xs transition-all ${modoClaro ? "bg-slate-50 border-slate-200 focus-within:bg-white focus-within:border-emerald-500" : "bg-slate-800/60 border-slate-700 focus-within:border-emerald-500"}`}>
+                  <Search size={12} className={`shrink-0 ${modoClaro ? "text-slate-400" : "text-slate-500"}`} />
                   <input value={filtroHistorial} onChange={e => setFiltroHistorial(e.target.value)}
                     placeholder="Buscar en informe…"
-                    className="flex-1 bg-transparent outline-none font-semibold text-xs placeholder:text-slate-600" />
-                  {filtroHistorial && <button onClick={() => setFiltroHistorial('')}><X size={11} className="text-slate-500 hover:text-red-400" /></button>}
+                    className={`flex-1 bg-transparent outline-none font-semibold text-xs ${modoClaro ? "text-slate-800 placeholder:text-slate-400" : "text-white placeholder:text-slate-500"}`} />
+                  {filtroHistorial && <button onClick={() => setFiltroHistorial('')}><X size={11} className="text-slate-500 hover:text-red-500" /></button>}
                 </div>
                 <select value={filtroCargo} onChange={e => setFiltroCargo(e.target.value)}
-                  className={`flex-1 min-w-40 px-3 py-2 rounded-xl border text-xs font-semibold outline-none cursor-pointer transition-all ${modoClaro ? "bg-gray-50 border-gray-200 text-slate-700" : "bg-slate-800/60 border-slate-700 text-slate-300"}`}>
+                  className={`flex-1 min-w-40 px-3 py-2 rounded-xl border text-xs font-semibold outline-none cursor-pointer transition-all ${modoClaro ? "bg-slate-50 border-slate-200 text-slate-700" : "bg-slate-800/60 border-slate-700 text-slate-300"}`}>
                   <option value="">Todos los parqueaderos</option>
                   {CARGOS.map(c => <option key={c} value={c}>{c}</option>)}
                 </select>
                 <select value={filtroBanco} onChange={e => setFiltroBanco(e.target.value)}
-                  className={`flex-1 min-w-40 px-3 py-2 rounded-xl border text-xs font-semibold outline-none cursor-pointer transition-all ${modoClaro ? "bg-gray-50 border-gray-200 text-slate-700" : "bg-slate-800/60 border-slate-700 text-slate-300"}`}>
+                  className={`flex-1 min-w-40 px-3 py-2 rounded-xl border text-xs font-semibold outline-none cursor-pointer transition-all ${modoClaro ? "bg-slate-50 border-slate-200 text-slate-700" : "bg-slate-800/60 border-slate-700 text-slate-300"}`}>
                   <option value="">Todos los bancos</option>
                   {[...new Set(historialActivo.map(i => i.persona.formaPago).filter(Boolean))].sort().map(b => (
                     <option key={b} value={b}>{b}</option>
@@ -2238,7 +2284,7 @@ export const LiquidacionPersonal: React.FC = () => {
                 </select>
                 <select value={filtroQuincena}
                   onChange={e => setFiltroQuincena(e.target.value)}
-                  className={`flex-1 min-w-40 px-3 py-2 rounded-xl border text-xs font-semibold outline-none cursor-pointer transition-all ${modoClaro ? "bg-gray-50 border-gray-200 text-slate-700" : "bg-slate-800/60 border-slate-700 text-slate-300"}`}>
+                  className={`flex-1 min-w-40 px-3 py-2 rounded-xl border text-xs font-semibold outline-none cursor-pointer transition-all ${modoClaro ? "bg-slate-50 border-slate-200 text-slate-700" : "bg-slate-800/60 border-slate-700 text-slate-300"}`}>
                   <option value="">Todas las quincenas</option>
                   {[...new Set(historialActivo.map((item: any) => item.quincena).filter(Boolean))].map(q => (
                     <option key={q as string} value={q as string}>{q as string}</option>
@@ -2282,13 +2328,13 @@ export const LiquidacionPersonal: React.FC = () => {
                     {['Trabajador','Cédula','Parqueadero','Banco','Val. Turno','Turnos','Horas','Bono','Bruto','Aportes','ARL','Neto','Fecha','Estado'].map(h => (
                       <th key={h} className={`px-4 py-3.5 text-left text-[9px] font-black uppercase tracking-widest whitespace-nowrap sticky top-0 z-20 ${
                         modoClaro
-                          ? 'text-slate-500 bg-white border-b border-gray-200 shadow-sm'
+                          ? 'text-slate-600 bg-slate-50 border-b border-gray-200 shadow-sm'
                           : 'text-slate-400 bg-slate-900 border-b border-slate-700 shadow-[0_2px_8px_rgba(0,0,0,0.4)]'
                       }`}>{h}</th>
                     ))}
                     <th className={`px-4 py-3.5 text-left text-[9px] font-black uppercase tracking-widest sticky top-0 right-0 z-30 ${
                       modoClaro
-                        ? 'text-slate-500 bg-white border-b border-gray-200 shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.05)]'
+                        ? 'text-slate-600 bg-slate-50 border-b border-gray-200 shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.05)]'
                         : 'text-slate-400 bg-slate-900 border-b border-slate-700 shadow-[-8px_0_12px_-4px_rgba(0,0,0,0.5)]'
                     }`}>Acciones</th>
                   </tr>
@@ -2315,37 +2361,37 @@ export const LiquidacionPersonal: React.FC = () => {
                           estaResaltado
                             ? "fila-resaltada-ia bg-emerald-500/25 ring-2 ring-emerald-400"
                             : modoClaro
-                            ? "border-gray-100 hover:bg-gray-50"
+                            ? "border-gray-100 hover:bg-slate-50/80"
                             : "border-slate-800/60 hover:bg-slate-800/30"
                         }`}
                       >
-                        <td className={`px-4 py-3.5 font-bold whitespace-nowrap ${modoClaro ? "text-slate-800" : "text-white"}`}>{item.persona.nombre}</td>
-                        <td className="px-4 py-3.5 text-slate-500 font-mono text-xs">{item.persona.cedula || '—'}</td>
-                        <td className="px-4 py-3.5"><span className="text-[9px] font-bold text-teal-300 bg-teal-500/10 px-2 py-0.5 rounded-full border border-teal-500/20 whitespace-nowrap">{item.persona.cargo}</span></td>
-                        <td className="px-4 py-3.5 text-slate-400">{item.persona.formaPago}</td>
-                        <td className="px-4 py-3.5 font-mono text-emerald-400 text-xs">{fmt(item.persona.valorTurno || 0)}</td>
-                        <td className="px-4 py-3.5 text-center"><span className="bg-yellow-500/10 text-yellow-400 font-bold px-2 py-0.5 rounded-lg text-xs">{item.form.diasTurno}</span></td>
-                        <td className="px-4 py-3.5 text-center"><span className="bg-blue-500/10 text-blue-400 font-bold px-2 py-0.5 rounded-lg text-xs">{item.form.horasAdicionales}</span></td>
+                        <td className={`px-4 py-3.5 font-bold whitespace-nowrap ${modoClaro ? "text-slate-900" : "text-white"}`}>{item.persona.nombre}</td>
+                        <td className={`px-4 py-3.5 font-mono text-xs ${modoClaro ? "text-slate-600" : "text-slate-500"}`}>{item.persona.cedula || '—'}</td>
+                        <td className="px-4 py-3.5"><span className={`text-[9px] font-bold px-2 py-0.5 rounded-full border whitespace-nowrap ${modoClaro ? "text-teal-700 bg-teal-50 border-teal-200" : "text-teal-300 bg-teal-500/10 border-teal-500/20"}`}>{item.persona.cargo}</span></td>
+                        <td className={`px-4 py-3.5 ${modoClaro ? "text-slate-700 font-medium" : "text-slate-400"}`}>{item.persona.formaPago}</td>
+                        <td className={`px-4 py-3.5 font-mono text-xs ${modoClaro ? "text-emerald-700 font-semibold" : "text-emerald-400"}`}>{fmt(item.persona.valorTurno || 0)}</td>
+                        <td className="px-4 py-3.5 text-center"><span className={`font-bold px-2 py-0.5 rounded-lg text-xs ${modoClaro ? "bg-amber-50 text-amber-700 border border-amber-200" : "bg-yellow-500/10 text-yellow-400"}`}>{item.form.diasTurno}</span></td>
+                        <td className="px-4 py-3.5 text-center"><span className={`font-bold px-2 py-0.5 rounded-lg text-xs ${modoClaro ? "bg-blue-50 text-blue-700 border border-blue-200" : "bg-blue-500/10 text-blue-400"}`}>{item.form.horasAdicionales}</span></td>
                         <td className="px-4 py-3.5 text-center">
                           {item.form.tieneBono && item.form.valorBono > 0 ? (
                             <div className="flex flex-col items-center gap-0.5">
-                              <span className="bg-purple-500/10 text-purple-400 font-bold px-2 py-0.5 rounded-lg text-xs">+{fmt(item.form.valorBono)}</span>
-                              {item.form.descripcionBono && <span className="text-[9px] text-purple-500/70 font-semibold">{item.form.descripcionBono}</span>}
+                              <span className={`font-bold px-2 py-0.5 rounded-lg text-xs ${modoClaro ? "bg-purple-50 text-purple-700 border border-purple-200" : "bg-purple-500/10 text-purple-400"}`}>+{fmt(item.form.valorBono)}</span>
+                              {item.form.descripcionBono && <span className={`text-[9px] font-semibold ${modoClaro ? "text-purple-600" : "text-purple-500/70"}`}>{item.form.descripcionBono}</span>}
                             </div>
-                          ) : <span className="text-slate-700">—</span>}
+                          ) : <span className={modoClaro ? "text-slate-300" : "text-slate-700"}>—</span>}
                         </td>
-                        <td className="px-4 py-3.5 text-slate-300 font-semibold">{fmt(item.resultado.totalBruto)}</td>
-                        <td className="px-4 py-3.5 text-orange-400 font-semibold">{item.resultado.descuentoPrestamo > 0 ? `−${fmt(item.resultado.descuentoPrestamo)}` : '—'}</td>
-                        <td className="px-4 py-3.5 text-blue-400 font-semibold">{item.resultado.descuentoSeguridad > 0 ? fmt(item.resultado.descuentoSeguridad) : '—'}</td>
-                        <td className="px-4 py-3.5 font-black text-emerald-400">{fmt(item.resultado.neto)}</td>
-                        <td className="px-4 py-3.5 text-slate-600 text-xs whitespace-nowrap">{item.fecha}</td>
+                        <td className={`px-4 py-3.5 font-semibold ${modoClaro ? "text-slate-800" : "text-slate-300"}`}>{fmt(item.resultado.totalBruto)}</td>
+                        <td className={`px-4 py-3.5 font-semibold ${modoClaro ? "text-orange-600" : "text-orange-400"}`}>{item.resultado.descuentoPrestamo > 0 ? `−${fmt(item.resultado.descuentoPrestamo)}` : '—'}</td>
+                        <td className={`px-4 py-3.5 font-semibold ${modoClaro ? "text-blue-600" : "text-blue-400"}`}>{item.resultado.descuentoSeguridad > 0 ? fmt(item.resultado.descuentoSeguridad) : '—'}</td>
+                        <td className={`px-4 py-3.5 font-black ${modoClaro ? "text-emerald-700" : "text-emerald-400"}`}>{fmt(item.resultado.neto)}</td>
+                        <td className={`px-4 py-3.5 text-xs whitespace-nowrap ${modoClaro ? "text-slate-500" : "text-slate-600"}`}>{item.fecha}</td>
                         <td className="px-4 py-3.5">
                           {item.estado === 'Pagado' ? (
-                            <span className="inline-flex items-center gap-1.5 bg-emerald-500/15 text-emerald-400 border border-emerald-500/20 px-2.5 py-1 rounded-full text-[10px] font-black">
+                            <span className={`inline-flex items-center gap-1.5 border px-2.5 py-1 rounded-full text-[10px] font-black ${modoClaro ? "bg-emerald-50 text-emerald-700 border-emerald-200" : "bg-emerald-500/15 text-emerald-400 border-emerald-500/20"}`}>
                               <CheckCircle size={10} />Pagado
                             </span>
                           ) : (
-                            <button onClick={() => cambiarEstado(originalIndex)} className="inline-flex items-center gap-1.5 bg-yellow-500/15 hover:bg-emerald-500/15 text-yellow-400 hover:text-emerald-400 border border-yellow-500/20 hover:border-emerald-500/20 px-2.5 py-1 rounded-full text-[10px] font-black transition-all">
+                            <button onClick={() => cambiarEstado(originalIndex)} className={`inline-flex items-center gap-1.5 border px-2.5 py-1 rounded-full text-[10px] font-black transition-all ${modoClaro ? "bg-amber-50 hover:bg-emerald-50 text-amber-700 hover:text-emerald-700 border-amber-200 hover:border-emerald-200" : "bg-yellow-500/15 hover:bg-emerald-500/15 text-yellow-400 hover:text-emerald-400 border-yellow-500/20 hover:border-emerald-500/20"}`}>
                               <Clock size={10} />Pendiente
                             </button>
                           )}
@@ -2355,14 +2401,14 @@ export const LiquidacionPersonal: React.FC = () => {
                           <div className="flex items-center gap-1.5">
                             <button
                               onClick={() => abrirEditar(originalIndex)}
-                              className="p-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/25 text-amber-400 hover:text-amber-300 border border-amber-500/20 transition-all"
+                              className={`p-1.5 rounded-lg border transition-all ${modoClaro ? "bg-amber-50 hover:bg-amber-100 text-amber-600 hover:text-amber-700 border-amber-200" : "bg-amber-500/10 hover:bg-amber-500/25 text-amber-400 hover:text-amber-300 border-amber-500/20"}`}
                               title="Editar liquidación"
                             >
                               <Pencil size={12} />
                             </button>
                             <button
                               onClick={() => eliminarFila(originalIndex)}
-                              className="p-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/25 text-red-500 hover:text-red-300 border border-red-500/20 transition-all"
+                              className={`p-1.5 rounded-lg border transition-all ${modoClaro ? "bg-red-50 hover:bg-red-100 text-red-600 hover:text-red-700 border-red-200" : "bg-red-500/10 hover:bg-red-500/25 text-red-500 hover:text-red-300 border-red-500/20"}`}
                               title="Eliminar fila"
                             >
                               <Trash2 size={12} />
@@ -2373,21 +2419,21 @@ export const LiquidacionPersonal: React.FC = () => {
 
                       if (editandoIndex === originalIndex && formEditar) {
                         rows.push(
-                          <tr ref={editRowRef} key={`edit-${originalIndex}`} className="bg-slate-800/80 border-b border-amber-500/30">
-                          <td colSpan={14} className="px-6 py-5">
-                            <p className="text-[10px] font-black text-amber-400 uppercase tracking-widest mb-4">Editando: {item.persona.nombre}</p>
+                          <tr ref={editRowRef} key={`edit-${originalIndex}`} className={`border-b ${modoClaro ? "bg-amber-50/70 border-amber-200" : "bg-slate-800/80 border-amber-500/30"}`}>
+                          <td colSpan={15} className="px-6 py-5">
+                            <p className={`text-[10px] font-black uppercase tracking-widest mb-4 ${modoClaro ? "text-amber-700" : "text-amber-400"}`}>Editando: {item.persona.nombre}</p>
 
                             {/* Fila 0: Parqueadero y Banco */}
                             <div className="flex flex-wrap items-end gap-4 mb-4">
                               <div className="flex flex-col gap-1">
-                                <p className="text-[9px] text-slate-500 font-bold uppercase mb-1">Parqueadero</p>
+                                <p className={`text-[9px] font-bold uppercase mb-1 ${modoClaro ? "text-slate-600" : "text-slate-500"}`}>Parqueadero</p>
                                 <select value={personaEditar?.cargo || ''} onChange={e => setPersonaEditar(prev => prev ? {...prev, cargo: e.target.value} : prev)}
-                                  className="px-2 py-1.5 bg-slate-700 border border-slate-600 rounded-lg text-white text-xs font-bold outline-none focus:border-amber-400 cursor-pointer">
-                                  {CARGOS.map(c => <option key={c} value={c} className="bg-slate-800">{c}</option>)}
+                                  className={`px-2 py-1.5 border rounded-lg text-xs font-bold outline-none focus:border-amber-500 cursor-pointer ${modoClaro ? "bg-white border-slate-300 text-slate-900" : "bg-slate-700 border-slate-600 text-white"}`}>
+                                  {CARGOS.map(c => <option key={c} value={c} className={modoClaro ? "bg-white text-slate-900" : "bg-slate-800"}>{c}</option>)}
                                 </select>
                               </div>
                               <div className="flex flex-col gap-1">
-                                <p className="text-[9px] text-slate-500 font-bold uppercase mb-1">Banco</p>
+                                <p className={`text-[9px] font-bold uppercase mb-1 ${modoClaro ? "text-slate-600" : "text-slate-500"}`}>Banco</p>
                                 <select value={personaEditar?.formaPago || ''} onChange={e => {
                                   const nuevoBanco = e.target.value;
                                   const trabajadorActual = personasActivas.find(p => p.cedula === personaEditar?.cedula);
@@ -2395,99 +2441,111 @@ export const LiquidacionPersonal: React.FC = () => {
                                     ? (trabajadorActual?.numeroCuenta || '') : (personaEditar?.numeroCuenta || '');
                                   setPersonaEditar(prev => prev ? {...prev, formaPago: nuevoBanco, numeroCuenta: nuevaCuenta} : prev);
                                 }}
-                                  className="px-2 py-1.5 bg-slate-700 border border-slate-600 rounded-lg text-white text-xs font-bold outline-none focus:border-amber-400 cursor-pointer">
-                                  {['Bancolombia','Nequi','Daviplata','Davivienda','BBVA','Banco de Bogotá','Banco Popular','AV Villas','Caja Social','Transferencia','Efectivo'].map(b => <option key={b} value={b} className="bg-slate-800">{b}</option>)}
+                                  className={`px-2 py-1.5 border rounded-lg text-xs font-bold outline-none focus:border-amber-500 cursor-pointer ${modoClaro ? "bg-white border-slate-300 text-slate-900" : "bg-slate-700 border-slate-600 text-white"}`}>
+                                  {['Bancolombia','Nequi','Daviplata','Davivienda','BBVA','Banco de Bogotá','Banco Popular','AV Villas','Caja Social','Transferencia','Efectivo'].map(b => <option key={b} value={b} className={modoClaro ? "bg-white text-slate-900" : "bg-slate-800"}>{b}</option>)}
                                 </select>
                               </div>
                               {personaEditar?.formaPago !== 'Efectivo' && (
                                 <div className="flex flex-col gap-1">
-                                  <p className="text-[9px] text-slate-500 font-bold uppercase mb-1">No. Cuenta / Celular</p>
+                                  <p className={`text-[9px] font-bold uppercase mb-1 ${modoClaro ? "text-slate-600" : "text-slate-500"}`}>No. Cuenta / Celular</p>
                                   <input
                                     type="text"
                                     placeholder="Ej: 3001234567"
                                     value={personaEditar?.numeroCuenta || ''}
                                     onChange={e => setPersonaEditar(prev => prev ? { ...prev, numeroCuenta: e.target.value } : prev)}
-                                    className="w-36 px-2 py-1.5 bg-slate-700 border border-slate-600 rounded-lg text-white text-xs font-mono font-bold outline-none focus:border-amber-400"
+                                    className={`w-36 px-2 py-1.5 border rounded-lg text-xs font-mono font-bold outline-none focus:border-amber-500 ${modoClaro ? "bg-white border-slate-300 text-slate-900 placeholder:text-slate-400" : "bg-slate-700 border-slate-600 text-white"}`}
                                   />
                                 </div>
                               )}
                             </div>
 
                             {/* Divisor */}
-                            <div className="border-t border-slate-700 mb-4" />
+                            <div className={`border-t mb-4 ${modoClaro ? "border-amber-200/80" : "border-slate-700"}`} />
 
                             {/* Fila 1: Turnos y horas */}
                             <div className="flex flex-wrap items-end gap-4 mb-4">
                               <div>
-                                <p className="text-[9px] text-slate-500 font-bold uppercase mb-1">Días turno</p>
+                                <p className={`text-[9px] font-bold uppercase mb-1 ${modoClaro ? "text-slate-600" : "text-slate-500"}`}>Días turno</p>
                                 <input type="number" min={0} value={formEditar.diasTurno} onChange={e => setFormEditar(prev => prev ? {...prev, diasTurno: Number(e.target.value)} : prev)}
-                                  className="w-20 px-2 py-1.5 bg-slate-700 border border-slate-600 rounded-lg text-white text-sm font-bold outline-none focus:border-amber-400" />
+                                  className={`w-20 px-2 py-1.5 border rounded-lg text-sm font-bold outline-none focus:border-amber-500 ${modoClaro ? "bg-white border-slate-300 text-slate-900" : "bg-slate-700 border-slate-600 text-white"}`} />
                               </div>
                               <div>
-                                <p className="text-[9px] text-slate-500 font-bold uppercase mb-1">Turnos adic.</p>
+                                <p className={`text-[9px] font-bold uppercase mb-1 ${modoClaro ? "text-slate-600" : "text-slate-500"}`}>Turnos adic.</p>
                                 <input type="number" min={0} value={formEditar.turnosAdicionales} onChange={e => setFormEditar(prev => prev ? {...prev, turnosAdicionales: Number(e.target.value)} : prev)}
-                                  className="w-20 px-2 py-1.5 bg-slate-700 border border-slate-600 rounded-lg text-white text-sm font-bold outline-none focus:border-amber-400" />
+                                  className={`w-20 px-2 py-1.5 border rounded-lg text-sm font-bold outline-none focus:border-amber-500 ${modoClaro ? "bg-white border-slate-300 text-slate-900" : "bg-slate-700 border-slate-600 text-white"}`} />
                               </div>
                               <div>
-                                <p className="text-[9px] text-slate-500 font-bold uppercase mb-1">Horas adic.</p>
+                                <p className={`text-[9px] font-bold uppercase mb-1 ${modoClaro ? "text-slate-600" : "text-slate-500"}`}>Horas adic.</p>
                                 <input type="number" min={0} value={formEditar.horasAdicionales} onChange={e => setFormEditar(prev => prev ? {...prev, horasAdicionales: Number(e.target.value)} : prev)}
-                                  className="w-20 px-2 py-1.5 bg-slate-700 border border-slate-600 rounded-lg text-white text-sm font-bold outline-none focus:border-amber-400" />
+                                  className={`w-20 px-2 py-1.5 border rounded-lg text-sm font-bold outline-none focus:border-amber-500 ${modoClaro ? "bg-white border-slate-300 text-slate-900" : "bg-slate-700 border-slate-600 text-white"}`} />
                               </div>
                             </div>
 
                             {/* Divisor */}
-                            <div className="border-t border-slate-700 mb-4" />
+                            <div className={`border-t mb-4 ${modoClaro ? "border-amber-200/80" : "border-slate-700"}`} />
 
                             {/* Fila 2: Descuentos y bono */}
                             <div className="flex flex-wrap items-start gap-4 mb-4">
                               {/* Seguridad Social */}
                               <div className="flex flex-col gap-1.5">
                                 <div onClick={() => setFormEditar(prev => prev ? {...prev, tieneDescuentoSeguridad: !prev.tieneDescuentoSeguridad} : prev)}
-                                  className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border cursor-pointer transition-all select-none ${formEditar.tieneDescuentoSeguridad ? 'bg-blue-500/15 border-blue-500/30 text-blue-300' : 'bg-slate-700 border-slate-600 text-slate-400'}`}>
+                                  className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border cursor-pointer transition-all select-none ${
+                                    formEditar.tieneDescuentoSeguridad
+                                      ? modoClaro ? 'bg-blue-50 border-blue-300 text-blue-700' : 'bg-blue-500/15 border-blue-500/30 text-blue-300'
+                                      : modoClaro ? 'bg-white border-slate-300 text-slate-600' : 'bg-slate-700 border-slate-600 text-slate-400'
+                                  }`}>
                                   <Shield size={11} />
                                   <span className="text-[10px] font-black uppercase">Seg. Social</span>
-                                  <div className={`w-6 h-3 rounded-full relative transition-colors ml-1 ${formEditar.tieneDescuentoSeguridad ? 'bg-blue-500' : 'bg-slate-600'}`}>
+                                  <div className={`w-6 h-3 rounded-full relative transition-colors ml-1 ${formEditar.tieneDescuentoSeguridad ? 'bg-blue-500' : modoClaro ? 'bg-slate-300' : 'bg-slate-600'}`}>
                                     <div className={`absolute top-0.5 w-2 h-2 bg-white rounded-full shadow transition-transform ${formEditar.tieneDescuentoSeguridad ? 'translate-x-3' : 'translate-x-0.5'}`} />
                                   </div>
                                 </div>
                                 {formEditar.tieneDescuentoSeguridad && (
                                   <input type="number" min={0} value={formEditar.valorDescuentoSeguridad} onChange={e => setFormEditar(prev => prev ? {...prev, valorDescuentoSeguridad: Number(e.target.value)} : prev)}
-                                    className="w-32 px-2 py-1.5 bg-slate-700 border border-blue-500/40 rounded-lg text-blue-300 text-sm font-bold outline-none focus:border-blue-400" />
+                                    className={`w-32 px-2 py-1.5 border rounded-lg text-sm font-bold outline-none focus:border-blue-500 ${modoClaro ? "bg-white border-blue-300 text-blue-700" : "bg-slate-700 border-blue-500/40 text-blue-300"}`} />
                                 )}
                               </div>
 
                               {/* Préstamos */}
                               <div className="flex flex-col gap-1.5">
                                 <div onClick={() => setFormEditar(prev => prev ? {...prev, tieneDescuentoPrestamo: !prev.tieneDescuentoPrestamo} : prev)}
-                                  className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border cursor-pointer transition-all select-none ${formEditar.tieneDescuentoPrestamo ? 'bg-orange-500/15 border-orange-500/30 text-orange-300' : 'bg-slate-700 border-slate-600 text-slate-400'}`}>
+                                  className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border cursor-pointer transition-all select-none ${
+                                    formEditar.tieneDescuentoPrestamo
+                                      ? modoClaro ? 'bg-orange-50 border-orange-300 text-orange-700' : 'bg-orange-500/15 border-orange-500/30 text-orange-300'
+                                      : modoClaro ? 'bg-white border-slate-300 text-slate-600' : 'bg-slate-700 border-slate-600 text-slate-400'
+                                  }`}>
                                   <CreditCard size={11} />
                                   <span className="text-[10px] font-black uppercase">Préstamos</span>
-                                  <div className={`w-6 h-3 rounded-full relative transition-colors ml-1 ${formEditar.tieneDescuentoPrestamo ? 'bg-orange-500' : 'bg-slate-600'}`}>
+                                  <div className={`w-6 h-3 rounded-full relative transition-colors ml-1 ${formEditar.tieneDescuentoPrestamo ? 'bg-orange-500' : modoClaro ? 'bg-slate-300' : 'bg-slate-600'}`}>
                                     <div className={`absolute top-0.5 w-2 h-2 bg-white rounded-full shadow transition-transform ${formEditar.tieneDescuentoPrestamo ? 'translate-x-3' : 'translate-x-0.5'}`} />
                                   </div>
                                 </div>
                                 {formEditar.tieneDescuentoPrestamo && (
                                   <input type="number" min={0} value={formEditar.valorDescuentoPrestamo} onChange={e => setFormEditar(prev => prev ? {...prev, valorDescuentoPrestamo: Number(e.target.value)} : prev)}
-                                    className="w-32 px-2 py-1.5 bg-slate-700 border border-orange-500/40 rounded-lg text-orange-300 text-sm font-bold outline-none focus:border-orange-400" />
+                                    className={`w-32 px-2 py-1.5 border rounded-lg text-sm font-bold outline-none focus:border-orange-500 ${modoClaro ? "bg-white border-orange-300 text-orange-700" : "bg-slate-700 border-orange-500/40 text-orange-300"}`} />
                                 )}
                               </div>
 
                               {/* Bono */}
                               <div className="flex flex-col gap-1.5">
                                 <div onClick={() => setFormEditar(prev => prev ? {...prev, tieneBono: !prev.tieneBono} : prev)}
-                                  className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border cursor-pointer transition-all select-none ${formEditar.tieneBono ? 'bg-purple-500/15 border-purple-500/30 text-purple-300' : 'bg-slate-700 border-slate-600 text-slate-400'}`}>
+                                  className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border cursor-pointer transition-all select-none ${
+                                    formEditar.tieneBono
+                                      ? modoClaro ? 'bg-purple-50 border-purple-300 text-purple-700' : 'bg-purple-500/15 border-purple-500/30 text-purple-300'
+                                      : modoClaro ? 'bg-white border-slate-300 text-slate-600' : 'bg-slate-700 border-slate-600 text-slate-400'
+                                  }`}>
                                   <Sparkles size={11} />
                                   <span className="text-[10px] font-black uppercase">Bono</span>
-                                  <div className={`w-6 h-3 rounded-full relative transition-colors ml-1 ${formEditar.tieneBono ? 'bg-purple-500' : 'bg-slate-600'}`}>
+                                  <div className={`w-6 h-3 rounded-full relative transition-colors ml-1 ${formEditar.tieneBono ? 'bg-purple-500' : modoClaro ? 'bg-slate-300' : 'bg-slate-600'}`}>
                                     <div className={`absolute top-0.5 w-2 h-2 bg-white rounded-full shadow transition-transform ${formEditar.tieneBono ? 'translate-x-3' : 'translate-x-0.5'}`} />
                                   </div>
                                 </div>
                                 {formEditar.tieneBono && (
                                   <div className="flex flex-col gap-1">
                                     <input type="number" min={0} value={formEditar.valorBono} onChange={e => setFormEditar(prev => prev ? {...prev, valorBono: Number(e.target.value)} : prev)}
-                                      className="w-32 px-2 py-1.5 bg-slate-700 border border-purple-500/40 rounded-lg text-purple-300 text-sm font-bold outline-none focus:border-purple-400" />
+                                      className={`w-32 px-2 py-1.5 border rounded-lg text-sm font-bold outline-none focus:border-purple-500 ${modoClaro ? "bg-white border-purple-300 text-purple-700" : "bg-slate-700 border-purple-500/40 text-purple-300"}`} />
                                     <input type="text" placeholder="Descripción…" value={formEditar.descripcionBono} onChange={e => setFormEditar(prev => prev ? {...prev, descripcionBono: e.target.value} : prev)}
-                                      className="w-32 px-2 py-1.5 bg-slate-700 border border-purple-500/40 rounded-lg text-purple-300 text-xs font-semibold outline-none focus:border-purple-400 placeholder:text-slate-600" />
+                                      className={`w-32 px-2 py-1.5 border rounded-lg text-xs font-semibold outline-none focus:border-purple-500 ${modoClaro ? "bg-white border-purple-300 text-purple-700 placeholder:text-slate-400" : "bg-slate-700 border-purple-500/40 text-purple-300 placeholder:text-slate-600"}`} />
                                   </div>
                                 )}
                               </div>
@@ -2495,10 +2553,10 @@ export const LiquidacionPersonal: React.FC = () => {
 
                             {/* Botones */}
                             <div className="flex items-center gap-2">
-                              <button onClick={guardarEdicion} className="flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-slate-900 font-black text-xs px-4 py-2 rounded-lg transition-all">
+                              <button onClick={guardarEdicion} className="flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-slate-900 font-black text-xs px-4 py-2 rounded-lg transition-all shadow-xs">
                                 <CheckCircle size={13} />Guardar
                               </button>
-                              <button onClick={cancelarEditar} className="flex items-center gap-1.5 bg-slate-700 hover:bg-slate-600 text-slate-300 font-black text-xs px-4 py-2 rounded-lg transition-all">
+                              <button onClick={cancelarEditar} className={`flex items-center gap-1.5 font-black text-xs px-4 py-2 rounded-lg transition-all ${modoClaro ? "bg-white hover:bg-slate-100 border border-slate-300 text-slate-700" : "bg-slate-700 hover:bg-slate-600 text-slate-300"}`}>
                                 <X size={13} />Cancelar
                               </button>
                             </div>
@@ -2510,15 +2568,15 @@ export const LiquidacionPersonal: React.FC = () => {
                   })}
                 </tbody>
                 <tfoot>
-                  <tr className={`border-t-2 ${modoClaro ? "bg-gray-50 border-gray-200" : "bg-slate-800/60 border-slate-700"}`}>
-                    <td colSpan={5} className={`px-4 py-4 font-black text-xs uppercase tracking-widest ${modoClaro ? "text-slate-700" : "text-white"}`}>TOTALES</td>
-                    <td className="px-4 py-4 text-center"><span className="bg-yellow-500/20 text-yellow-300 font-black px-2 py-0.5 rounded-lg text-xs">{totalTurnos}</span></td>
-                    <td className="px-4 py-4 text-center"><span className="bg-blue-500/20 text-blue-300 font-black px-2 py-0.5 rounded-lg text-xs">{totalHoras}</span></td>
-                    <td className="px-4 py-4 text-center"><span className="bg-purple-500/20 text-purple-300 font-black px-2 py-0.5 rounded-lg text-xs">{fmt(historialActivo.reduce((acc, i) => acc + (i.form.tieneBono ? i.form.valorBono : 0), 0))}</span></td>
-                    <td className="px-4 py-4 text-slate-200 font-black">{fmt(totalBruto)}</td>
-                    <td className="px-4 py-4 text-orange-300 font-black">−{fmt(historialActivo.reduce((acc, i) => acc + i.resultado.descuentoPrestamo, 0))}</td>
-                    <td className="px-4 py-4 text-blue-300 font-black">{fmt(historialActivo.reduce((acc, i) => acc + i.resultado.descuentoSeguridad, 0))}</td>
-                    <td className="px-4 py-4 text-emerald-300 font-black text-base">{fmt(totalNeto)}</td>
+                  <tr className={`border-t-2 ${modoClaro ? "bg-slate-100/90 border-gray-200" : "bg-slate-800/60 border-slate-700"}`}>
+                    <td colSpan={5} className={`px-4 py-4 font-black text-xs uppercase tracking-widest ${modoClaro ? "text-slate-800" : "text-white"}`}>TOTALES</td>
+                    <td className="px-4 py-4 text-center"><span className={`font-black px-2 py-0.5 rounded-lg text-xs ${modoClaro ? "bg-amber-100 text-amber-800" : "bg-yellow-500/20 text-yellow-300"}`}>{totalTurnos}</span></td>
+                    <td className="px-4 py-4 text-center"><span className={`font-black px-2 py-0.5 rounded-lg text-xs ${modoClaro ? "bg-blue-100 text-blue-800" : "bg-blue-500/20 text-blue-300"}`}>{totalHoras}</span></td>
+                    <td className="px-4 py-4 text-center"><span className={`font-black px-2 py-0.5 rounded-lg text-xs ${modoClaro ? "bg-purple-100 text-purple-800" : "bg-purple-500/20 text-purple-300"}`}>{fmt(historialActivo.reduce((acc, i) => acc + (i.form.tieneBono ? i.form.valorBono : 0), 0))}</span></td>
+                    <td className={`px-4 py-4 font-black ${modoClaro ? "text-slate-900" : "text-slate-200"}`}>{fmt(totalBruto)}</td>
+                    <td className={`px-4 py-4 font-black ${modoClaro ? "text-orange-700" : "text-orange-300"}`}>−{fmt(historialActivo.reduce((acc, i) => acc + i.resultado.descuentoPrestamo, 0))}</td>
+                    <td className={`px-4 py-4 font-black ${modoClaro ? "text-blue-700" : "text-blue-300"}`}>{fmt(historialActivo.reduce((acc, i) => acc + i.resultado.descuentoSeguridad, 0))}</td>
+                    <td className={`px-4 py-4 font-black text-base ${modoClaro ? "text-emerald-700" : "text-emerald-300"}`}>{fmt(totalNeto)}</td>
                     <td colSpan={3} />
                   </tr>
                 </tfoot>
@@ -2530,19 +2588,19 @@ export const LiquidacionPersonal: React.FC = () => {
       {/* Modal de Fórmulas y Lógica */}
       {mostrarFormulas && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-slate-950/80 backdrop-blur-md" onClick={() => setMostrarFormulas(false)} />
-          <div className="bg-slate-900 border border-slate-800 rounded-[3rem] w-full max-w-3xl max-h-[85vh] overflow-hidden flex flex-col relative animate-in zoom-in-95 duration-200 shadow-2xl">
-            <div className="px-10 py-8 border-b border-slate-800 flex items-center justify-between bg-slate-900/50">
+          <div className={`absolute inset-0 backdrop-blur-md ${modoClaro ? "bg-slate-900/40" : "bg-slate-950/80"}`} onClick={() => setMostrarFormulas(false)} />
+          <div className={`border rounded-[3rem] w-full max-w-3xl max-h-[85vh] overflow-hidden flex flex-col relative animate-in zoom-in-95 duration-200 shadow-2xl ${modoClaro ? "bg-white border-slate-200" : "bg-slate-900 border-slate-800"}`}>
+            <div className={`px-10 py-8 border-b flex items-center justify-between ${modoClaro ? "border-slate-200 bg-slate-50/70" : "border-slate-800 bg-slate-900/50"}`}>
               <div className="flex items-center gap-4">
-                <div className="p-3 bg-emerald-500/10 text-emerald-500 rounded-2xl">
+                <div className={`p-3 rounded-2xl ${modoClaro ? "bg-emerald-50 text-emerald-600" : "bg-emerald-500/10 text-emerald-500"}`}>
                   <BookOpen size={24} />
                 </div>
                 <div>
-                  <h3 className="text-2xl font-black text-white tracking-tight uppercase">Fórmulas y Lógica</h3>
-                  <p className="text-slate-400 text-xs font-bold uppercase tracking-widest mt-1">Documentación técnica del sistema</p>
+                  <h3 className={`text-2xl font-black tracking-tight uppercase ${modoClaro ? "text-slate-900" : "text-white"}`}>Fórmulas y Lógica</h3>
+                  <p className={`text-xs font-bold uppercase tracking-widest mt-1 ${modoClaro ? "text-slate-500" : "text-slate-400"}`}>Documentación técnica del sistema</p>
                 </div>
               </div>
-              <button onClick={() => setMostrarFormulas(false)} className="p-3 hover:bg-slate-800 rounded-2xl transition-all text-slate-400">
+              <button onClick={() => setMostrarFormulas(false)} className={`p-3 rounded-2xl transition-all ${modoClaro ? "hover:bg-slate-200/70 text-slate-500 hover:text-slate-800" : "hover:bg-slate-800 text-slate-400"}`}>
                 <X size={24} />
               </button>
             </div>
@@ -2551,43 +2609,43 @@ export const LiquidacionPersonal: React.FC = () => {
               {/* Sección Liquidación */}
               <section>
                 <div className="flex items-center gap-3 mb-8">
-                  <div className="w-10 h-10 rounded-2xl bg-emerald-500/10 flex items-center justify-center text-emerald-500">
+                  <div className={`w-10 h-10 rounded-2xl flex items-center justify-center ${modoClaro ? "bg-emerald-50 text-emerald-600" : "bg-emerald-500/10 text-emerald-500"}`}>
                     <Calculator size={22} />
                   </div>
-                  <h4 className="text-xl font-black text-white uppercase tracking-tight">Liquidación de Nómina</h4>
+                  <h4 className={`text-xl font-black uppercase tracking-tight ${modoClaro ? "text-slate-900" : "text-white"}`}>Liquidación de Nómina</h4>
                 </div>
                 
                 <div className="space-y-6">
                   {/* Cálculo del Bruto */}
-                  <div className="bg-slate-800/40 border border-slate-800 rounded-[2.5rem] p-8">
-                    <h5 className="text-emerald-400 text-xs font-black uppercase tracking-widest mb-6 flex items-center gap-2">
+                  <div className={`border rounded-[2.5rem] p-8 ${modoClaro ? "bg-slate-50 border-slate-200" : "bg-slate-800/40 border-slate-800"}`}>
+                    <h5 className={`text-xs font-black uppercase tracking-widest mb-6 flex items-center gap-2 ${modoClaro ? "text-emerald-700" : "text-emerald-400"}`}>
                       <TrendingUp size={14} /> 1. Cálculo del Total Bruto
                     </h5>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                       <div className="space-y-4">
-                        <div className="p-4 bg-slate-900/50 rounded-2xl border border-slate-800">
+                        <div className={`p-4 rounded-2xl border ${modoClaro ? "bg-white border-slate-200" : "bg-slate-900/50 border-slate-800"}`}>
                           <p className="text-[10px] font-bold text-slate-500 uppercase mb-2">Ingresos por Turnos</p>
-                          <code className="text-sm text-white font-mono">
+                          <code className={`text-sm font-mono font-bold ${modoClaro ? "text-slate-900" : "text-white"}`}>
                             (Días Turno + Adicionales) × Valor Turno
                           </code>
-                          <p className="text-[9px] text-slate-600 mt-2 italic">* El Valor Turno es específico de cada trabajador.</p>
+                          <p className={`text-[9px] mt-2 italic ${modoClaro ? "text-slate-500" : "text-slate-600"}`}>* El Valor Turno es específico de cada trabajador.</p>
                         </div>
-                        <div className="p-4 bg-slate-900/50 rounded-2xl border border-slate-800">
+                        <div className={`p-4 rounded-2xl border ${modoClaro ? "bg-white border-slate-200" : "bg-slate-900/50 border-slate-800"}`}>
                           <p className="text-[10px] font-bold text-slate-500 uppercase mb-2">Ingresos por Horas</p>
-                          <code className="text-sm text-white font-mono">
+                          <code className={`text-sm font-mono font-bold ${modoClaro ? "text-slate-900" : "text-white"}`}>
                             Horas Extras × Valor Hora
                           </code>
-                          <p className="text-[9px] text-slate-600 mt-2 italic">* Valor Hora = Valor específico del trabajador.</p>
+                          <p className={`text-[9px] mt-2 italic ${modoClaro ? "text-slate-500" : "text-slate-600"}`}>* Valor Hora = Valor específico del trabajador.</p>
                         </div>
                       </div>
                       <div className="flex flex-col justify-center">
-                        <div className="p-6 bg-emerald-500/5 border border-emerald-500/20 rounded-3xl">
-                          <p className="text-sm font-black text-white mb-2 uppercase tracking-tight">Fórmula Total Bruto:</p>
-                          <p className="text-lg font-black text-emerald-400 font-mono">
+                        <div className={`p-6 border rounded-3xl ${modoClaro ? "bg-emerald-50 border-emerald-200" : "bg-emerald-500/5 border-emerald-500/20"}`}>
+                          <p className={`text-sm font-black mb-2 uppercase tracking-tight ${modoClaro ? "text-slate-900" : "text-white"}`}>Fórmula Total Bruto:</p>
+                          <p className={`text-lg font-black font-mono ${modoClaro ? "text-emerald-700" : "text-emerald-400"}`}>
                             Σ(Turnos) + Σ(Horas) + Bono + ARL
                           </p>
-                          <p className="text-[10px] text-slate-400 mt-3 leading-relaxed">
-                            El <span className="text-white font-bold">Bono</span> y la <span className="text-white font-bold">ARL</span> se suman al total para obtener el saldo bruto.
+                          <p className={`text-[10px] mt-3 leading-relaxed ${modoClaro ? "text-slate-600" : "text-slate-400"}`}>
+                            El <span className={`font-bold ${modoClaro ? "text-slate-900" : "text-white"}`}>Bono</span> y la <span className={`font-bold ${modoClaro ? "text-slate-900" : "text-white"}`}>ARL</span> se suman al total para obtener el saldo bruto.
                           </p>
                         </div>
                       </div>
@@ -2595,17 +2653,17 @@ export const LiquidacionPersonal: React.FC = () => {
                   </div>
 
                   {/* Cálculo del Neto */}
-                  <div className="bg-slate-800/40 border border-slate-800 rounded-[2.5rem] p-8">
-                    <h5 className="text-rose-400 text-xs font-black uppercase tracking-widest mb-6 flex items-center gap-2">
+                  <div className={`border rounded-[2.5rem] p-8 ${modoClaro ? "bg-slate-50 border-slate-200" : "bg-slate-800/40 border-slate-800"}`}>
+                    <h5 className={`text-xs font-black uppercase tracking-widest mb-6 flex items-center gap-2 ${modoClaro ? "text-rose-600" : "text-rose-400"}`}>
                       <MinusCircle size={14} /> 2. Cálculo del Total Neto
                     </h5>
-                    <div className="p-6 bg-slate-900/50 rounded-3xl border border-slate-800">
-                      <p className="text-xl font-black text-white font-mono text-center">
+                    <div className={`p-6 rounded-3xl border ${modoClaro ? "bg-white border-slate-200" : "bg-slate-900/50 border-slate-800"}`}>
+                      <p className={`text-xl font-black font-mono text-center ${modoClaro ? "text-slate-900" : "text-white"}`}>
                         Neto = Total Bruto - ARL - Préstamos
                       </p>
-                      <div className="mt-6 p-4 bg-rose-500/5 border border-rose-500/10 rounded-2xl">
-                        <p className="text-[11px] text-slate-400 leading-relaxed text-center">
-                          Siguiendo tu fórmula, el <span className="text-white font-bold">ARL</span> se incluye en el bruto pero se descuenta para llegar al valor neto a pagar.
+                      <div className={`mt-6 p-4 border rounded-2xl ${modoClaro ? "bg-rose-50 border-rose-200" : "bg-rose-500/5 border-rose-500/10"}`}>
+                        <p className={`text-[11px] leading-relaxed text-center ${modoClaro ? "text-slate-600" : "text-slate-400"}`}>
+                          Siguiendo tu fórmula, el <span className={`font-bold ${modoClaro ? "text-slate-900" : "text-white"}`}>ARL</span> se incluye en el bruto pero se descuenta para llegar al valor neto a pagar.
                         </p>
                       </div>
                     </div>
@@ -2616,32 +2674,32 @@ export const LiquidacionPersonal: React.FC = () => {
               {/* Sección ARL */}
               <section>
                 <div className="flex items-center gap-3 mb-8">
-                  <div className="w-10 h-10 rounded-2xl bg-blue-500/10 flex items-center justify-center text-blue-500">
+                  <div className={`w-10 h-10 rounded-2xl flex items-center justify-center ${modoClaro ? "bg-blue-50 text-blue-600" : "bg-blue-500/10 text-blue-500"}`}>
                     <Shield size={22} />
                   </div>
-                  <h4 className="text-xl font-black text-white uppercase tracking-tight">Detalle de Seguridad Social (ARL)</h4>
+                  <h4 className={`text-xl font-black uppercase tracking-tight ${modoClaro ? "text-slate-900" : "text-white"}`}>Detalle de Seguridad Social (ARL)</h4>
                 </div>
-                <div className="p-8 bg-blue-500/5 border border-blue-500/10 rounded-[3rem] space-y-6">
-                  <p className="text-sm text-slate-300 leading-relaxed">
+                <div className={`p-8 border rounded-[3rem] space-y-6 ${modoClaro ? "bg-blue-50/60 border-blue-200" : "bg-blue-500/5 border-blue-500/10"}`}>
+                  <p className={`text-sm leading-relaxed ${modoClaro ? "text-slate-700" : "text-slate-300"}`}>
                     El sistema automatiza el prorrateo de la ARL basado en el historial de movimientos (Ingresos/Retiros) del trabajador.
                   </p>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <div className="bg-slate-900/50 p-5 rounded-2xl border border-slate-800">
-                      <p className="text-[9px] font-black text-blue-400 uppercase mb-2">Costo Mensual (Base)</p>
-                      <p className="text-2xl font-black text-white">$76.200</p>
+                    <div className={`p-5 rounded-2xl border ${modoClaro ? "bg-white border-blue-200/80" : "bg-slate-900/50 border-slate-800"}`}>
+                      <p className={`text-[9px] font-black uppercase mb-2 ${modoClaro ? "text-blue-600" : "text-blue-400"}`}>Costo Mensual (Base)</p>
+                      <p className={`text-2xl font-black ${modoClaro ? "text-slate-900" : "text-white"}`}>$76.200</p>
                     </div>
-                    <div className="bg-slate-900/50 p-5 rounded-2xl border border-slate-800">
-                      <p className="text-[9px] font-black text-blue-400 uppercase mb-2">Días Trabajados</p>
-                      <p className="text-2xl font-black text-white">X Días</p>
+                    <div className={`p-5 rounded-2xl border ${modoClaro ? "bg-white border-blue-200/80" : "bg-slate-900/50 border-slate-800"}`}>
+                      <p className={`text-[9px] font-black uppercase mb-2 ${modoClaro ? "text-blue-600" : "text-blue-400"}`}>Días Trabajados</p>
+                      <p className={`text-2xl font-black ${modoClaro ? "text-slate-900" : "text-white"}`}>X Días</p>
                     </div>
-                    <div className="bg-slate-900/50 p-5 rounded-2xl border border-slate-800">
-                      <p className="text-[9px] font-black text-blue-400 uppercase mb-2">Fórmula de Cobro</p>
-                      <p className="text-lg font-black text-white">(76.200 / 30) × X</p>
+                    <div className={`p-5 rounded-2xl border ${modoClaro ? "bg-white border-blue-200/80" : "bg-slate-900/50 border-slate-800"}`}>
+                      <p className={`text-[9px] font-black uppercase mb-2 ${modoClaro ? "text-blue-600" : "text-blue-400"}`}>Fórmula de Cobro</p>
+                      <p className={`text-lg font-black ${modoClaro ? "text-slate-900" : "text-white"}`}>(76.200 / 30) × X</p>
                     </div>
                   </div>
-                  <div className="p-4 bg-slate-800/40 rounded-2xl border border-slate-700/50">
-                    <p className="text-[11px] text-slate-400 italic">
-                      * El sistema considera un <span className="text-white font-bold">Mes Comercial de 30 días</span>. Si un trabajador labora los 31 días de marzo, el cobro se ajusta automáticamente al tope de 30 días.
+                  <div className={`p-4 rounded-2xl border ${modoClaro ? "bg-white/80 border-blue-200/70" : "bg-slate-800/40 border-slate-700/50"}`}>
+                    <p className={`text-[11px] italic ${modoClaro ? "text-slate-600" : "text-slate-400"}`}>
+                      * El sistema considera un <span className={`font-bold ${modoClaro ? "text-slate-900" : "text-white"}`}>Mes Comercial de 30 días</span>. Si un trabajador labora los 31 días de marzo, el cobro se ajusta automáticamente al tope de 30 días.
                     </p>
                   </div>
                 </div>
@@ -2649,7 +2707,7 @@ export const LiquidacionPersonal: React.FC = () => {
 
             </div>
             
-            <div className="p-8 bg-slate-950/50 border-t border-slate-800 flex justify-center">
+            <div className={`p-8 border-t flex justify-center ${modoClaro ? "bg-slate-50 border-slate-200" : "bg-slate-950/50 border-slate-800"}`}>
               <button 
                 onClick={() => setMostrarFormulas(false)}
                 className="px-8 py-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded-2xl text-xs font-black uppercase tracking-widest transition-all shadow-lg shadow-emerald-900/20"

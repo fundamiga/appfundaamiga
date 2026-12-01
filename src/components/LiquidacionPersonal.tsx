@@ -4,7 +4,7 @@ import {
   Search, User, Calendar, MinusCircle, Pencil,
   CheckCircle, Calculator, X, Shield, CreditCard, TrendingUp,
   FileText, Trash2, Download, ChevronRight,
-  AlertCircle, Sparkles, BarChart3, Users, Clock, Sun, Moon,
+  AlertCircle, AlertTriangle, Wallet, Sparkles, BarChart3, Users, Clock, Sun, Moon,
   RefreshCw, Info, BookOpen, ListTree, ChevronDown, ChevronUp, Save
 } from 'lucide-react';
 import jsPDF from "jspdf";
@@ -42,6 +42,53 @@ const CARGOS = [
   'BOLIVAR',
   'REMESAS',
 ];
+
+const getCargoBadgeClass = (cargo: string, claro: boolean): string => {
+  const mapLight: Record<string, string> = {
+    'CONTRATISTAS DE ADMINISTRACION': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    'SUPERVISOR': 'bg-purple-50 text-purple-700 border-purple-200',
+    '5 - 6': 'bg-blue-50 text-blue-700 border-blue-200',
+    '6 - 6': 'bg-violet-50 text-violet-700 border-violet-200',
+    'CARTON C': 'bg-orange-50 text-orange-700 border-orange-200',
+    'GUACANDA': 'bg-teal-50 text-teal-700 border-teal-200',
+    'TERCERA': 'bg-pink-50 text-pink-700 border-pink-200',
+    'ROZO': 'bg-amber-50 text-amber-700 border-amber-200',
+    '2 - 10': 'bg-cyan-50 text-cyan-700 border-cyan-200',
+    'MAYORISTA': 'bg-indigo-50 text-indigo-700 border-indigo-200',
+    'GUABINAS': 'bg-rose-50 text-rose-700 border-rose-200',
+    'BOLIVAR': 'bg-lime-50 text-lime-700 border-lime-200',
+    'REMESAS': 'bg-yellow-50 text-yellow-800 border-yellow-300',
+  };
+  const mapDark: Record<string, string> = {
+    'CONTRATISTAS DE ADMINISTRACION': 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+    'SUPERVISOR': 'bg-purple-500/15 text-purple-300 border-purple-500/30',
+    '5 - 6': 'bg-blue-500/15 text-blue-300 border-blue-500/30',
+    '6 - 6': 'bg-violet-500/15 text-violet-300 border-violet-500/30',
+    'CARTON C': 'bg-orange-500/15 text-orange-300 border-orange-500/30',
+    'GUACANDA': 'bg-teal-500/15 text-teal-300 border-teal-500/30',
+    'TERCERA': 'bg-pink-500/15 text-pink-300 border-pink-500/30',
+    'ROZO': 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+    '2 - 10': 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30',
+    'MAYORISTA': 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30',
+    'GUABINAS': 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+    'BOLIVAR': 'bg-lime-500/15 text-lime-300 border-lime-500/30',
+    'REMESAS': 'bg-yellow-500/15 text-yellow-300 border-yellow-500/30',
+  };
+  const map = claro ? mapLight : mapDark;
+  return map[cargo] || (claro ? 'bg-slate-100 text-slate-700 border-slate-200' : 'bg-slate-800 text-slate-300 border-slate-700');
+};
+
+const getBancoBadgeClass = (banco: string, claro: boolean): string => {
+  const b = (banco || '').toLowerCase().trim();
+  if (b.includes('davivienda')) return claro ? 'bg-red-50 text-red-700 border-red-200' : 'bg-red-500/15 text-red-300 border-red-500/30';
+  if (b.includes('daviplata')) return claro ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-rose-500/15 text-rose-300 border-rose-500/30';
+  if (b.includes('bancolombia')) return claro ? 'bg-amber-50 text-amber-800 border-amber-300' : 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+  if (b.includes('nequi')) return claro ? 'bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200' : 'bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/30';
+  if (b.includes('av villas')) return claro ? 'bg-indigo-50 text-indigo-700 border-indigo-200' : 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30';
+  if (b.includes('bbva') || b.includes('bogot') || b.includes('popular') || b.includes('caja')) return claro ? 'bg-sky-50 text-sky-700 border-sky-200' : 'bg-sky-500/15 text-sky-300 border-sky-500/30';
+  if (b.includes('efectivo')) return claro ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+  return claro ? 'bg-slate-100 text-slate-700 border-slate-200' : 'bg-slate-800 text-slate-300 border-slate-700';
+};
 interface FormLiquidacion {
   diasTurno: number; turnosAdicionales: number; horasAdicionales: number;
   tieneDescuentoSeguridad: boolean; valorDescuentoSeguridad: number;
@@ -238,6 +285,7 @@ export const LiquidacionPersonal: React.FC = () => {
     return localStorage.getItem('fundamiga_usuario') || '';
   });
   const [mostrarPedirNombre, setMostrarPedirNombre] = useState(false);
+  const [editandoUsuarioSolo, setEditandoUsuarioSolo] = useState(false);
   const [nombreInput, setNombreInput] = useState('');
   const [mostrarRegistroCambios, setMostrarRegistroCambios] = useState(false);
   const [registroCambios, setRegistroCambios] = useState<any[]>([]);
@@ -246,6 +294,55 @@ export const LiquidacionPersonal: React.FC = () => {
   const [mostrarDesglose, setMostrarDesglose] = useState(false);
   const [guardando, setGuardando] = useState(false);
   const [guardadoOk, setGuardadoOk] = useState(false);
+
+  // Sistema de notificaciones Toast modernas
+  type ToastType = 'success' | 'error' | 'warning' | 'info';
+  const [toasts, setToasts] = useState<Array<{ id: number; type: ToastType; message: string }>>([]);
+  const showToast = (type: ToastType, message: string) => {
+    const id = Date.now() + Math.random();
+    setToasts(prev => [...prev.slice(-3), { id, type, message }]);
+    setTimeout(() => {
+      setToasts(prev => prev.filter(t => t.id !== id));
+    }, 4500);
+  };
+
+  // Modal moderno de confirmación (reemplaza window.confirm)
+  const [confirmDialog, setConfirmDialog] = useState<{
+    titulo: string;
+    mensaje: string;
+    textoConfirmar?: string;
+    variante?: 'danger' | 'warning' | 'emerald' | 'blue';
+  } | null>(null);
+  const confirmResolverRef = useRef<((val: boolean) => void) | null>(null);
+
+  const pedirConfirmacion = (config: {
+    titulo: string;
+    mensaje: string;
+    textoConfirmar?: string;
+    variante?: 'danger' | 'warning' | 'emerald' | 'blue';
+  }): Promise<boolean> => {
+    return new Promise((resolve) => {
+      confirmResolverRef.current = resolve;
+      setConfirmDialog(config);
+    });
+  };
+
+  const responderConfirmacion = (valor: boolean) => {
+    setConfirmDialog(null);
+    if (confirmResolverRef.current) {
+      confirmResolverRef.current(valor);
+      confirmResolverRef.current = null;
+    }
+  };
+
+  useEffect(() => {
+    if (!confirmDialog) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') responderConfirmacion(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [confirmDialog]);
 
   // Cargar trabajadores desde Supabase
   useEffect(() => {
@@ -324,7 +421,7 @@ export const LiquidacionPersonal: React.FC = () => {
     const registrosARL = historialActivo.filter(i => i.resultado.descuentoSeguridad > 0);
     
     if (registrosARL.length === 0) {
-      alert("No hay registros con descuentos de ARL en este informe.");
+      showToast('warning', 'No hay registros con descuentos de ARL en este informe.');
       return;
     }
 
@@ -398,9 +495,10 @@ export const LiquidacionPersonal: React.FC = () => {
       doc.text(`TOTAL ARL RECAUDADO: $${totalGeneral.toLocaleString('es-CO')}`, 196, finalY + 15, { align: 'right' });
 
       doc.save(`Informe_ARL_Liquidaciones_${periodo.replace(/ /g, '_')}.pdf`);
+      showToast('success', 'PDF de descuentos ARL descargado.');
     } catch (error) {
       console.error("Error PDF:", error);
-      alert("Error al generar el PDF de ARL");
+      showToast('error', 'Error al generar el PDF de ARL.');
     }
   };
 
@@ -671,9 +769,11 @@ export const LiquidacionPersonal: React.FC = () => {
     a.download = 'Liquidaciones.xlsx';
     a.click();
     URL.revokeObjectURL(url);
+    showToast('success', 'Excel General (Liquidaciones.xlsx) descargado.');
 
   } catch (err) {
     console.error('Error generando Excel:', err);
+    showToast('error', 'Error al generar el Excel General.');
   }
 };
 
@@ -781,10 +881,11 @@ export const LiquidacionPersonal: React.FC = () => {
         if (ws['!merges']) nuevaHoja['!merges'] = ws['!merges'];
         wb.Sheets[wsName] = nuevaHoja;
         XLSX.writeFile(wb, 'Davivienda_Pagos.xlsx');
+        showToast('success', 'Excel Davivienda descargado.');
       })
       .catch(err => {
         console.error('Error generando Excel Davivienda:', err);
-        alert('Error al generar Excel: ' + err.message);
+        showToast('error', 'Error al generar Excel Davivienda: ' + err.message);
       });
   };
 
@@ -875,7 +976,11 @@ export const LiquidacionPersonal: React.FC = () => {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a'); a.href = url; a.download = `Pagos_${banco}.xlsx`;
       a.click(); URL.revokeObjectURL(url);
-    } catch (err) { console.error('Error generando Excel por banco:', err); }
+      showToast('success', `Excel de pagos ${banco} descargado.`);
+    } catch (err) {
+      console.error('Error generando Excel por banco:', err);
+      showToast('error', `Error al generar Excel de ${banco}.`);
+    }
   };
 
   const [filtroHistorial, setFiltroHistorial] = useState('');
@@ -1062,7 +1167,7 @@ export const LiquidacionPersonal: React.FC = () => {
         .eq('id', (item as any)._id);
       if (error) {
         console.error('Error al actualizar liquidación en Supabase:', error);
-        alert('Error al guardar la edición en la base de datos: ' + error.message);
+        showToast('error', 'Error al guardar la edición en la base de datos: ' + error.message);
         return;
       }
     }
@@ -1075,6 +1180,7 @@ export const LiquidacionPersonal: React.FC = () => {
       { form: item.form, persona: item.persona, neto: item.resultado.neto },
       { form: formEditar, persona: personaEditar, neto: r.neto }
     );
+    showToast('success', `Liquidación de ${personaEditar.nombre} actualizada.`);
     setEditandoIndex(null);
     setFormEditar(null);
     setPersonaEditar(null);
@@ -1086,7 +1192,7 @@ export const LiquidacionPersonal: React.FC = () => {
       const { error } = await supabase.from('historial_liquidaciones').delete().eq('id', item._id);
       if (error) {
         console.error('Error al eliminar de Supabase:', error);
-        alert('⚠️ No se pudo eliminar de la base de datos: ' + error.message);
+        showToast('error', 'No se pudo eliminar de la base de datos: ' + error.message);
         return;
       }
     }
@@ -1095,11 +1201,18 @@ export const LiquidacionPersonal: React.FC = () => {
       { neto: item.resultado.neto, fecha: item.fecha }, null
     );
     setHistorialActivo(prev => prev.filter((_, i) => i !== index));
+    showToast('info', `Se eliminó el registro de ${item.persona.nombre}.`);
   };
 
   const reiniciarValoresMasivo = async () => {
     if (historialActivo.length === 0) return;
-    if (!confirm('¿Seguro que quieres poner a CERO todos los valores de este informe? Los trabajadores permanecerán en la lista.')) return;
+    const ok = await pedirConfirmacion({
+      titulo: 'Reiniciar valores a cero',
+      mensaje: '¿Seguro que quieres poner a CERO todos los valores de este informe? Los trabajadores permanecerán en la lista.',
+      textoConfirmar: 'Sí, reiniciar a cero',
+      variante: 'warning',
+    });
+    if (!ok) return;
 
     setLoadingHistorial(true);
     try {
@@ -1121,16 +1234,23 @@ export const LiquidacionPersonal: React.FC = () => {
       
       setHistorialActivo(nuevoHistorial as any);
       await registrarCambio('REINICIO MASIVO', 'Todos', `Se reiniciaron los valores de ${nuevoHistorial.length} registros a cero.`, null, null);
+      showToast('success', `${nuevoHistorial.length} registros reiniciados a cero.`);
     } catch (e: any) {
       setErrorMsg('Error al reiniciar valores: ' + e.message);
-      alert('⚠️ Error al reiniciar valores: ' + e.message);
+      showToast('error', 'Error al reiniciar valores: ' + e.message);
     }
     setLoadingHistorial(false);
   };
  
   const sincronizarARLMasivo = async () => {
     if (historialActivo.length === 0) return;
-    if (!confirm('¿Sincronizar descuentos de ARL para todos los registros del mes actual?')) return;
+    const ok = await pedirConfirmacion({
+      titulo: 'Sincronizar descuentos ARL',
+      mensaje: '¿Sincronizar los descuentos de ARL / Remesas para todos los registros del informe actual?',
+      textoConfirmar: 'Sincronizar ahora',
+      variante: 'blue',
+    });
+    if (!ok) return;
 
     setLoadingHistorial(true);
 
@@ -1167,30 +1287,44 @@ export const LiquidacionPersonal: React.FC = () => {
       
       setHistorialActivo(nuevoHistorial as any);
       await registrarCambio('SINCRONIZACIÓN ARL', 'Masivo', `Se actualizaron los descuentos de ARL para ${nuevoHistorial.length} registros.`, null, null);
-      alert(`${nuevoHistorial.length} liquidaciones sincronizadas correctamente con el módulo ARL.`);
+      showToast('success', `${nuevoHistorial.length} liquidaciones sincronizadas correctamente con ARL.`);
     } catch (e: any) {
       setErrorMsg('Error al sincronizar ARL: ' + e.message);
-      alert('⚠️ Error al sincronizar ARL: ' + e.message);
+      showToast('error', 'Error al sincronizar ARL: ' + e.message);
     }
     setLoadingHistorial(false);
   };
 
   const marcarTodoPagado = async () => {
-    if (!confirm('¿Marcar todas las liquidaciones como Pagado?')) return;
+    const ok = await pedirConfirmacion({
+      titulo: 'Marcar todo como Pagado',
+      mensaje: '¿Deseas marcar todas las liquidaciones pendientes de este informe como Pagadas?',
+      textoConfirmar: 'Marcar todo pagado',
+      variante: 'emerald',
+    });
+    if (!ok) return;
     if (modoInforme === 'general') {
       const { error } = await supabase.from('historial_liquidaciones').update({ estado: 'Pagado' }).eq('estado', 'Pendiente');
       if (error) {
         console.error('Error al marcar todo pagado en Supabase:', error);
-        alert('⚠️ Error al actualizar estado en la base de datos: ' + error.message);
+        showToast('error', 'Error al actualizar estado en la base de datos: ' + error.message);
         return;
       }
     }
-    await registrarCambio('MARCAR PAGADO', 'Todos', `Se marcaron ${historialActivo.filter(i => i.estado === 'Pendiente').length} liquidaciones como Pagado`, null, null);
+    const pendientesCount = historialActivo.filter(i => i.estado === 'Pendiente').length;
+    await registrarCambio('MARCAR PAGADO', 'Todos', `Se marcaron ${pendientesCount} liquidaciones como Pagado`, null, null);
     setHistorialActivo(prev => prev.map(item => ({ ...item, estado: 'Pagado' as const })));
+    showToast('success', `${pendientesCount} liquidaciones marcadas como Pagadas.`);
   };
 
   const borrarHistorial = async () => {
-    if (!confirm("¿Seguro que quieres borrar todo el informe?\n\nEsto borrará también el respaldo local de la página.")) return;
+    const ok = await pedirConfirmacion({
+      titulo: 'Borrar todo el informe',
+      mensaje: '¿Seguro que quieres borrar todo el informe? Esto eliminará todos los registros actuales y el respaldo local de la página.',
+      textoConfirmar: 'Sí, borrar informe',
+      variante: 'danger',
+    });
+    if (!ok) return;
     if (modoInforme === 'general') {
       const ids = historial.map((i: any) => i._id).filter(Boolean);
       let error: any = null;
@@ -1204,16 +1338,18 @@ export const LiquidacionPersonal: React.FC = () => {
       }
       if (error) {
         console.error('Error borrando en Supabase:', error);
-        alert('⚠️ No se pudo borrar el informe de la base de datos: ' + error.message);
+        showToast('error', 'No se pudo borrar el informe de la base de datos: ' + error.message);
         return;
       }
       await registrarCambio('BORRADO INFORME', 'Todos', `Se borró el informe completo con ${historialActivo.length} registros`, { total: historialActivo.length }, null);
       // Limpiar también el respaldo local
       try { localStorage.removeItem('historial_general_fundamiga'); } catch {}
       setHistorial([]);
+      showToast('info', 'Informe general borrado correctamente.');
     } else {
       localStorage.removeItem('historial_privado_fundamiga');
       setHistorialPrivadoRaw([]);
+      showToast('info', 'Informe privado borrado correctamente.');
     }
   };
 
@@ -1372,6 +1508,7 @@ export const LiquidacionPersonal: React.FC = () => {
   doc.setTextColor(0, 0, 0);
 
   doc.save("liquidaciones.pdf");
+  showToast('success', 'PDF de liquidaciones descargado.');
 };
 
   const cambiarEstado = async (index: number) => {
@@ -1380,12 +1517,13 @@ export const LiquidacionPersonal: React.FC = () => {
       const { error } = await supabase.from('historial_liquidaciones').update({ estado: 'Pagado' }).eq('id', item._id);
       if (error) {
         console.error('Error al actualizar estado:', error);
-        alert('⚠️ Error al actualizar estado en la base de datos: ' + error.message);
+        showToast('error', 'Error al actualizar estado en la base de datos: ' + error.message);
         return;
       }
     }
     await registrarCambio('PAGO', item.persona.nombre, `Marcado como Pagado — Neto: ${fmt(item.resultado.neto)}`, { estado: 'Pendiente' }, { estado: 'Pagado' });
     const n = [...historialActivo]; n[index].estado = 'Pagado'; setHistorialActivo(n);
+    showToast('success', `${item.persona.nombre} marcado como Pagado.`);
   };
 
   const limpiar = () => { setPersonaSeleccionada(null); setBusqueda(''); setResultado(null); setForm(formVacio()); setMostrarDesglose(false); };
@@ -1396,10 +1534,15 @@ export const LiquidacionPersonal: React.FC = () => {
   const handleCalcular = async () => {
     if (!personaEditable) return;
     // Pedir nombre si no está configurado
-    if (!usuarioActual) { setMostrarPedirNombre(true); return; }
+    if (!usuarioActual) { setEditandoUsuarioSolo(false); setMostrarPedirNombre(true); return; }
     const yaExiste = historialActivo.some(item => item.persona.cedula === personaEditable.cedula && item.persona.nombre === personaEditable.nombre);
     if (yaExiste) {
-      const confirmar = confirm(`⚠️ ${personaEditable.nombre} ya tiene una liquidación registrada en este informe. ¿Deseas agregar otra de todas formas?`);
+      const confirmar = await pedirConfirmacion({
+        titulo: 'Liquidación duplicada',
+        mensaje: `${personaEditable.nombre} ya tiene una liquidación registrada en este informe. ¿Deseas agregar otra de todas formas?`,
+        textoConfirmar: 'Sí, agregar otra',
+        variante: 'warning',
+      });
       if (!confirmar) return;
     }
     const r = calcular(personaEditable, form);
@@ -1411,28 +1554,126 @@ export const LiquidacionPersonal: React.FC = () => {
       const { error } = await supabase.from('historial_liquidaciones').insert({ id, persona: personaEditable, form, resultado: r, fecha, estado: 'Pendiente', quincena });
       if (error) {
         console.error('Error guardando en Supabase:', error);
-        alert('⚠️ Error al guardar en la base de datos: ' + error.message);
+        showToast('error', 'Error al guardar en la base de datos: ' + error.message);
         return;
       }
       await registrarCambio('NUEVO CÁLCULO', personaEditable.nombre, `Liquidación calculada — Neto: ${fmt(r.neto)} — ${quincena}`, null, { neto: r.neto, form });
       setHistorial(prev => [...prev, { persona: personaEditable, form, resultado: r, fecha, estado: 'Pendiente', _id: id } as any]);
+      showToast('success', `Liquidación de ${personaEditable.nombre} guardada (${fmt(r.neto)}).`);
     } else {
       setHistorialPrivado(prev => [...prev, { persona: personaEditable, form, resultado: r, fecha, estado: 'Pendiente' } as any]);
+      showToast('success', `Liquidación privada de ${personaEditable.nombre} calculada (${fmt(r.neto)}).`);
     }
   };
 
 
   const res = resultado;
 
+  // Métricas KPI y barra de progreso del personal
+  const cedulasLiquidadasSet = new Set(historialActivo.map(i => i.persona.cedula).filter(Boolean));
+  const totalActivosCount = personasActivas.length;
+  const liquidadosCount = personasActivas.filter(p => cedulasLiquidadasSet.has(p.cedula)).length;
+  const progresoPct = totalActivosCount > 0 ? Math.min(100, Math.round((liquidadosCount / totalActivosCount) * 100)) : 0;
+  const cantPagados = historialActivo.filter(i => i.estado === 'Pagado').length;
+  const cantPendientes = historialActivo.filter(i => i.estado === 'Pendiente').length;
+
   return (
     <div className={`rounded-3xl border overflow-hidden transition-colors duration-300 ${modoClaro ? "bg-slate-50 border-gray-200 text-slate-900 shadow-sm" : "bg-slate-950 border-slate-800 text-white shadow-2xl"}`}>
 
-      {/* Modal pedir nombre */}
+      {/* Stack de notificaciones Toast modernas */}
+      {toasts.length > 0 && (
+        <div className="fixed top-5 right-5 z-[110] flex flex-col gap-2.5 max-w-sm w-[calc(100%-2.5rem)] pointer-events-none">
+          {toasts.map(t => {
+            const styles =
+              t.type === 'success'
+                ? modoClaro ? 'bg-white border-emerald-200 text-emerald-900 shadow-lg shadow-emerald-900/10' : 'bg-slate-900/95 border-emerald-500/40 text-emerald-100 shadow-2xl'
+                : t.type === 'error'
+                ? modoClaro ? 'bg-white border-red-200 text-red-900 shadow-lg shadow-red-900/10' : 'bg-slate-900/95 border-red-500/40 text-red-100 shadow-2xl'
+                : t.type === 'warning'
+                ? modoClaro ? 'bg-white border-amber-200 text-amber-900 shadow-lg shadow-amber-900/10' : 'bg-slate-900/95 border-amber-500/40 text-amber-100 shadow-2xl'
+                : modoClaro ? 'bg-white border-blue-200 text-slate-800 shadow-lg shadow-slate-900/10' : 'bg-slate-900/95 border-blue-500/40 text-slate-100 shadow-2xl';
+            const iconBox =
+              t.type === 'success'
+                ? modoClaro ? 'bg-emerald-50 text-emerald-600' : 'bg-emerald-500/20 text-emerald-400'
+                : t.type === 'error'
+                ? modoClaro ? 'bg-red-50 text-red-600' : 'bg-red-500/20 text-red-400'
+                : t.type === 'warning'
+                ? modoClaro ? 'bg-amber-50 text-amber-600' : 'bg-amber-500/20 text-amber-400'
+                : modoClaro ? 'bg-blue-50 text-blue-600' : 'bg-blue-500/20 text-blue-400';
+            return (
+              <div key={t.id} className={`pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl border backdrop-blur-md animate-in fade-in slide-in-from-right-4 duration-200 ${styles}`}>
+                <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${iconBox}`}>
+                  {t.type === 'success' && <CheckCircle size={16} />}
+                  {t.type === 'error' && <AlertCircle size={16} />}
+                  {t.type === 'warning' && <AlertTriangle size={16} />}
+                  {t.type === 'info' && <Info size={16} />}
+                </div>
+                <p className="text-xs font-bold flex-1 leading-snug">{t.message}</p>
+                <button
+                  onClick={() => setToasts(prev => prev.filter(x => x.id !== t.id))}
+                  className={`p-1 rounded-lg transition-colors shrink-0 ${modoClaro ? 'text-slate-400 hover:text-slate-700 hover:bg-slate-100' : 'text-slate-500 hover:text-white hover:bg-slate-800'}`}
+                >
+                  <X size={14} />
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Modal moderno de confirmación */}
+      {confirmDialog && (
+        <div className={`fixed inset-0 z-[105] backdrop-blur-sm flex items-center justify-center p-4 ${modoClaro ? "bg-slate-900/40" : "bg-black/70"}`} onClick={() => responderConfirmacion(false)}>
+          <div className={`border rounded-2xl p-6 w-full max-w-md shadow-2xl animate-in zoom-in-95 duration-150 ${modoClaro ? "bg-white border-slate-200" : "bg-slate-900 border-slate-700"}`} onClick={e => e.stopPropagation()}>
+            <div className="flex items-start gap-4">
+              <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 border ${
+                confirmDialog.variante === 'danger'
+                  ? modoClaro ? 'bg-red-50 border-red-200 text-red-600' : 'bg-red-500/15 border-red-500/30 text-red-400'
+                  : confirmDialog.variante === 'warning'
+                  ? modoClaro ? 'bg-amber-50 border-amber-200 text-amber-600' : 'bg-amber-500/15 border-amber-500/30 text-amber-400'
+                  : confirmDialog.variante === 'blue'
+                  ? modoClaro ? 'bg-blue-50 border-blue-200 text-blue-600' : 'bg-blue-500/15 border-blue-500/30 text-blue-400'
+                  : modoClaro ? 'bg-emerald-50 border-emerald-200 text-emerald-600' : 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400'
+              }`}>
+                {confirmDialog.variante === 'danger' ? <Trash2 size={20} /> :
+                 confirmDialog.variante === 'warning' ? <AlertTriangle size={20} /> :
+                 confirmDialog.variante === 'blue' ? <Shield size={20} /> :
+                 <CheckCircle size={20} />}
+              </div>
+              <div className="flex-1 min-w-0">
+                <h3 className={`font-black text-base leading-snug ${modoClaro ? "text-slate-900" : "text-white"}`}>{confirmDialog.titulo}</h3>
+                <p className={`text-xs mt-1.5 leading-relaxed ${modoClaro ? "text-slate-600" : "text-slate-400"}`}>{confirmDialog.mensaje}</p>
+              </div>
+            </div>
+            <div className="flex items-center justify-end gap-2.5 mt-6">
+              <button
+                onClick={() => responderConfirmacion(false)}
+                className={`px-4 py-2.5 rounded-xl font-bold text-xs transition-all border ${modoClaro ? "bg-slate-100 hover:bg-slate-200 border-slate-200 text-slate-700" : "bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-300"}`}
+              >
+                Cancelar
+              </button>
+              <button
+                onClick={() => responderConfirmacion(true)}
+                className={`px-5 py-2.5 rounded-xl font-black text-xs text-white transition-all shadow-md ${
+                  confirmDialog.variante === 'danger' ? 'bg-red-600 hover:bg-red-500' :
+                  confirmDialog.variante === 'warning' ? 'bg-amber-500 hover:bg-amber-400 text-slate-950' :
+                  confirmDialog.variante === 'blue' ? 'bg-blue-600 hover:bg-blue-500' :
+                  'bg-emerald-600 hover:bg-emerald-500'
+                }`}
+              >
+                {confirmDialog.textoConfirmar || 'Confirmar'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal pedir / editar nombre */}
       {mostrarPedirNombre && (
         <div className={`fixed inset-0 z-50 backdrop-blur-sm flex items-center justify-center p-4 ${modoClaro ? "bg-slate-900/40" : "bg-black/70"}`}>
-          <div className={`border rounded-2xl p-6 w-full max-w-sm shadow-2xl ${modoClaro ? "bg-white border-slate-200" : "bg-slate-900 border-slate-700"}`}>
-            <h3 className={`font-black text-lg mb-1 ${modoClaro ? "text-slate-900" : "text-white"}`}>¿Quién eres?</h3>
-            <p className="text-slate-500 text-xs mb-4">Tu nombre quedará registrado en cada cambio que hagas. Solo se pide una vez.</p>
+          <div className={`border rounded-2xl p-6 w-full max-w-sm shadow-2xl animate-in zoom-in-95 duration-150 ${modoClaro ? "bg-white border-slate-200" : "bg-slate-900 border-slate-700"}`}>
+            <h3 className={`font-black text-lg mb-1 ${modoClaro ? "text-slate-900" : "text-white"}`}>{editandoUsuarioSolo ? 'Cambiar nombre de usuario' : '¿Quién eres?'}</h3>
+            <p className="text-slate-500 text-xs mb-4">{editandoUsuarioSolo ? 'Este nombre aparecerá en el registro de cambios que realices.' : 'Tu nombre quedará registrado en cada cambio que hagas. Solo se pide una vez.'}</p>
             <input
               autoFocus
               value={nombreInput}
@@ -1440,12 +1681,17 @@ export const LiquidacionPersonal: React.FC = () => {
               onKeyDown={e => {
                 if (e.key === 'Enter' && nombreInput.trim()) {
                   const nombre = nombreInput.trim();
+                  const soloEditar = editandoUsuarioSolo;
                   localStorage.setItem('fundamiga_usuario', nombre);
                   setUsuarioActual(nombre);
                   setMostrarPedirNombre(false);
+                  setEditandoUsuarioSolo(false);
                   setNombreInput('');
-                  // Re-ejecutar calcular
-                  setTimeout(() => handleCalcular(), 100);
+                  if (soloEditar) {
+                    showToast('success', `Usuario actualizado a ${nombre}.`);
+                  } else {
+                    setTimeout(() => handleCalcular(), 100);
+                  }
                 }
               }}
               placeholder="Ej: María González"
@@ -1456,18 +1702,24 @@ export const LiquidacionPersonal: React.FC = () => {
                 onClick={() => {
                   if (!nombreInput.trim()) return;
                   const nombre = nombreInput.trim();
+                  const soloEditar = editandoUsuarioSolo;
                   localStorage.setItem('fundamiga_usuario', nombre);
                   setUsuarioActual(nombre);
                   setMostrarPedirNombre(false);
+                  setEditandoUsuarioSolo(false);
                   setNombreInput('');
-                  setTimeout(() => handleCalcular(), 100);
+                  if (soloEditar) {
+                    showToast('success', `Usuario actualizado a ${nombre}.`);
+                  } else {
+                    setTimeout(() => handleCalcular(), 100);
+                  }
                 }}
                 disabled={!nombreInput.trim()}
                 className="flex-1 bg-emerald-500 hover:bg-emerald-400 text-white font-black py-2.5 rounded-xl text-sm transition-all disabled:opacity-40"
               >
-                Continuar
+                {editandoUsuarioSolo ? 'Guardar' : 'Continuar'}
               </button>
-              <button onClick={() => { setMostrarPedirNombre(false); setNombreInput(''); }}
+              <button onClick={() => { setMostrarPedirNombre(false); setEditandoUsuarioSolo(false); setNombreInput(''); }}
                 className={`px-4 py-2.5 font-bold rounded-xl text-sm transition-all ${modoClaro ? "bg-slate-100 hover:bg-slate-200 text-slate-600" : "bg-slate-700 hover:bg-slate-600 text-slate-300"}`}>
                 <X size={15} />
               </button>
@@ -1664,8 +1916,9 @@ export const LiquidacionPersonal: React.FC = () => {
               {usuarioActual && (
                 <div className={`flex items-center gap-1.5 px-3 py-2 rounded-xl border cursor-pointer transition-all ${modoClaro ? "bg-slate-100 border-slate-200 hover:border-slate-300" : "bg-slate-800/40 border-slate-800 hover:border-slate-600"}`}
                   onClick={() => {
-                    const nuevo = prompt('Cambiar nombre de usuario:', usuarioActual);
-                    if (nuevo?.trim()) { localStorage.setItem('fundamiga_usuario', nuevo.trim()); setUsuarioActual(nuevo.trim()); }
+                    setNombreInput(usuarioActual);
+                    setEditandoUsuarioSolo(true);
+                    setMostrarPedirNombre(true);
                   }}
                   title="Cambiar usuario"
                 >
@@ -1680,7 +1933,98 @@ export const LiquidacionPersonal: React.FC = () => {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 md:px-8 py-8">
+      <div className="w-full px-4 md:px-8 py-6">
+
+        {/* Tarjetas KPI superiores + Barra de progreso de nómina */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
+          {/* Progreso del personal */}
+          <div className={`border rounded-2xl p-4 transition-colors duration-300 ${modoClaro ? "bg-white border-gray-200 shadow-sm" : "bg-slate-900/80 border-slate-800"}`}>
+            <div className="flex items-center justify-between gap-2 mb-2">
+              <div className="flex items-center gap-2">
+                <div className={`w-7 h-7 rounded-xl border flex items-center justify-center ${modoClaro ? "bg-emerald-50 border-emerald-200 text-emerald-600" : "bg-emerald-500/15 border-emerald-500/30 text-emerald-400"}`}>
+                  <Users size={13} />
+                </div>
+                <span className={`text-[10px] font-black uppercase tracking-widest ${modoClaro ? "text-slate-500" : "text-slate-400"}`}>Avance Nómina</span>
+              </div>
+              <span className={`text-[10px] font-black px-2 py-0.5 rounded-full border ${
+                progresoPct === 100
+                  ? modoClaro ? "bg-emerald-50 text-emerald-700 border-emerald-200" : "bg-emerald-500/20 text-emerald-300 border-emerald-500/30"
+                  : modoClaro ? "bg-slate-100 text-slate-700 border-slate-200" : "bg-slate-800 text-slate-300 border-slate-700"
+              }`}>{progresoPct}%</span>
+            </div>
+            <div className="flex items-baseline gap-1.5">
+              <span className={`text-2xl font-black tracking-tight ${modoClaro ? "text-slate-900" : "text-white"}`}>{liquidadosCount}</span>
+              <span className="text-xs font-bold text-slate-400">/ {totalActivosCount} personas</span>
+            </div>
+            <div className={`mt-2.5 h-2 rounded-full overflow-hidden ${modoClaro ? "bg-slate-100" : "bg-slate-800"}`}>
+              <div
+                className="h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full transition-all duration-500"
+                style={{ width: `${progresoPct}%` }}
+              />
+            </div>
+            <p className={`text-[10px] font-semibold mt-1.5 ${
+              totalActivosCount > 0 && liquidadosCount >= totalActivosCount
+                ? modoClaro ? "text-emerald-600" : "text-emerald-400"
+                : "text-slate-500"
+            }`}>
+              {totalActivosCount > 0 && liquidadosCount >= totalActivosCount
+                ? '¡Todo el personal liquidado!'
+                : `Faltan ${Math.max(0, totalActivosCount - liquidadosCount)} por liquidar`}
+            </p>
+          </div>
+
+          {/* Total Neto a Dispersar */}
+          <div className={`border rounded-2xl p-4 transition-colors duration-300 ${modoClaro ? "bg-white border-gray-200 shadow-sm" : "bg-slate-900/80 border-slate-800"}`}>
+            <div className="flex items-center justify-between gap-2 mb-2">
+              <div className="flex items-center gap-2">
+                <div className={`w-7 h-7 rounded-xl border flex items-center justify-center ${modoClaro ? "bg-teal-50 border-teal-200 text-teal-600" : "bg-teal-500/15 border-teal-500/30 text-teal-400"}`}>
+                  <Wallet size={13} />
+                </div>
+                <span className={`text-[10px] font-black uppercase tracking-widest ${modoClaro ? "text-slate-500" : "text-slate-400"}`}>Total Neto</span>
+              </div>
+              <span className={`text-[10px] font-bold ${modoClaro ? "text-slate-400" : "text-slate-500"}`}>{historialActivo.length} reg.</span>
+            </div>
+            <p className={`text-2xl font-black tracking-tight ${modoClaro ? "text-slate-900" : "text-white"}`}>{fmt(totalNeto)}</p>
+            <p className="text-[10px] font-semibold text-slate-500 mt-1.5">
+              Bruto: <span className={modoClaro ? "text-slate-700 font-bold" : "text-slate-300 font-bold"}>{fmt(totalBruto)}</span> · {totalTurnos} turnos
+            </p>
+          </div>
+
+          {/* Ya Pagado */}
+          <div className={`border rounded-2xl p-4 transition-colors duration-300 ${modoClaro ? "bg-emerald-50/50 border-emerald-200 shadow-sm" : "bg-emerald-500/5 border-emerald-500/20"}`}>
+            <div className="flex items-center justify-between gap-2 mb-2">
+              <div className="flex items-center gap-2">
+                <div className={`w-7 h-7 rounded-xl border flex items-center justify-center ${modoClaro ? "bg-emerald-100 border-emerald-200 text-emerald-700" : "bg-emerald-500/20 border-emerald-500/30 text-emerald-400"}`}>
+                  <CheckCircle size={13} />
+                </div>
+                <span className={`text-[10px] font-black uppercase tracking-widest ${modoClaro ? "text-emerald-700" : "text-emerald-400"}`}>Pagado</span>
+              </div>
+              <span className={`text-[10px] font-black px-2 py-0.5 rounded-full ${modoClaro ? "bg-emerald-100 text-emerald-800" : "bg-emerald-500/20 text-emerald-300"}`}>{cantPagados}</span>
+            </div>
+            <p className={`text-2xl font-black tracking-tight ${modoClaro ? "text-emerald-700" : "text-emerald-400"}`}>{fmt(totalPagado)}</p>
+            <p className={`text-[10px] font-semibold mt-1.5 ${modoClaro ? "text-emerald-700/75" : "text-emerald-400/70"}`}>
+              {cantPagados === 1 ? '1 liquidación dispersada' : `${cantPagados} liquidaciones dispersadas`}
+            </p>
+          </div>
+
+          {/* Pendiente por Pagar */}
+          <div className={`border rounded-2xl p-4 transition-colors duration-300 ${modoClaro ? "bg-amber-50/60 border-amber-200 shadow-sm" : "bg-amber-500/5 border-amber-500/20"}`}>
+            <div className="flex items-center justify-between gap-2 mb-2">
+              <div className="flex items-center gap-2">
+                <div className={`w-7 h-7 rounded-xl border flex items-center justify-center ${modoClaro ? "bg-amber-100 border-amber-200 text-amber-700" : "bg-amber-500/20 border-amber-500/30 text-amber-400"}`}>
+                  <Clock size={13} />
+                </div>
+                <span className={`text-[10px] font-black uppercase tracking-widest ${modoClaro ? "text-amber-700" : "text-amber-400"}`}>Pendiente</span>
+              </div>
+              <span className={`text-[10px] font-black px-2 py-0.5 rounded-full ${modoClaro ? "bg-amber-100 text-amber-800" : "bg-amber-500/20 text-amber-300"}`}>{cantPendientes}</span>
+            </div>
+            <p className={`text-2xl font-black tracking-tight ${modoClaro ? "text-amber-700" : "text-amber-400"}`}>{fmt(totalPendiente)}</p>
+            <p className={`text-[10px] font-semibold mt-1.5 ${modoClaro ? "text-amber-700/75" : "text-amber-400/70"}`}>
+              {cantPendientes === 0 ? 'Sin saldos pendientes' : cantPendientes === 1 ? '1 liquidación por pagar' : `${cantPendientes} liquidaciones por pagar`}
+            </p>
+          </div>
+        </div>
+
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_400px] gap-8">
 
           {/* Columna formulario */}
@@ -1722,8 +2066,11 @@ export const LiquidacionPersonal: React.FC = () => {
                         </div>
                         <div className="flex-1 min-w-0">
                           <p className={`font-bold text-sm truncate ${modoClaro ? "text-slate-900" : "text-white"}`}>{p.nombre}</p>
-                          <p className="text-[10px] text-slate-500 mt-0.5">C.C. {p.cedula || '—'} · {fmt(p.valorTurno)}/turno · {p.formaPago}</p>
-                          <p className={`text-[9px] font-bold mt-0.5 ${modoClaro ? "text-teal-700" : "text-teal-400"}`}>{p.cargo}</p>
+                          <p className="text-[10px] text-slate-500 mt-0.5">C.C. {p.cedula || '—'} · {fmt(p.valorTurno)}/turno</p>
+                          <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                            <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full border ${getCargoBadgeClass(p.cargo, modoClaro)}`}>{p.cargo}</span>
+                            <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full border ${getBancoBadgeClass(p.formaPago, modoClaro)}`}>{p.formaPago}</span>
+                          </div>
                         </div>
                         <ChevronRight size={14} className={`shrink-0 ${modoClaro ? "text-slate-400" : "text-slate-600"}`} />
                       </button>
@@ -1748,7 +2095,8 @@ export const LiquidacionPersonal: React.FC = () => {
                       <div className="flex flex-wrap gap-2 mt-2">
                         <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full border ${modoClaro ? "text-emerald-700 bg-emerald-100/80 border-emerald-200" : "text-emerald-300 bg-emerald-500/15 border-emerald-500/20"}`}>C.C. {personaEditable.cedula || 'N/A'}</span>
                         <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full border ${modoClaro ? "text-slate-700 bg-white border-slate-200" : "text-slate-300 bg-slate-800 border-slate-700"}`}>{fmt(personaEditable.valorTurno)}/día</span>
-                        <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full border ${modoClaro ? "text-blue-700 bg-blue-50 border-blue-200" : "text-blue-300 bg-blue-500/10 border-blue-500/20"}`}>{personaEditable.formaPago}</span>
+                        <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full border ${getBancoBadgeClass(personaEditable.formaPago, modoClaro)}`}>{personaEditable.formaPago}</span>
+                        <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full border ${getCargoBadgeClass(personaEditable.cargo, modoClaro)}`}>{personaEditable.cargo}</span>
                       </div>
                       <div className="mt-3">
                         <label className={`block text-[9px] font-black uppercase tracking-widest mb-1.5 ${modoClaro ? "text-slate-600" : "text-slate-500"}`}>Cargo / Lugar</label>
@@ -2367,8 +2715,8 @@ export const LiquidacionPersonal: React.FC = () => {
                       >
                         <td className={`px-4 py-3.5 font-bold whitespace-nowrap ${modoClaro ? "text-slate-900" : "text-white"}`}>{item.persona.nombre}</td>
                         <td className={`px-4 py-3.5 font-mono text-xs ${modoClaro ? "text-slate-600" : "text-slate-500"}`}>{item.persona.cedula || '—'}</td>
-                        <td className="px-4 py-3.5"><span className={`text-[9px] font-bold px-2 py-0.5 rounded-full border whitespace-nowrap ${modoClaro ? "text-teal-700 bg-teal-50 border-teal-200" : "text-teal-300 bg-teal-500/10 border-teal-500/20"}`}>{item.persona.cargo}</span></td>
-                        <td className={`px-4 py-3.5 ${modoClaro ? "text-slate-700 font-medium" : "text-slate-400"}`}>{item.persona.formaPago}</td>
+                        <td className="px-4 py-3.5"><span className={`text-[9px] font-bold px-2.5 py-0.5 rounded-full border whitespace-nowrap ${getCargoBadgeClass(item.persona.cargo, modoClaro)}`}>{item.persona.cargo}</span></td>
+                        <td className="px-4 py-3.5"><span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border whitespace-nowrap ${getBancoBadgeClass(item.persona.formaPago, modoClaro)}`}>{item.persona.formaPago}</span></td>
                         <td className={`px-4 py-3.5 font-mono text-xs ${modoClaro ? "text-emerald-700 font-semibold" : "text-emerald-400"}`}>{fmt(item.persona.valorTurno || 0)}</td>
                         <td className="px-4 py-3.5 text-center"><span className={`font-bold px-2 py-0.5 rounded-lg text-xs ${modoClaro ? "bg-amber-50 text-amber-700 border border-amber-200" : "bg-yellow-500/10 text-yellow-400"}`}>{item.form.diasTurno}</span></td>
                         <td className="px-4 py-3.5 text-center"><span className={`font-bold px-2 py-0.5 rounded-lg text-xs ${modoClaro ? "bg-blue-50 text-blue-700 border border-blue-200" : "bg-blue-500/10 text-blue-400"}`}>{item.form.horasAdicionales}</span></td>

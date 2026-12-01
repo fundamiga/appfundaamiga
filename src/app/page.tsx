@@ -27,7 +27,7 @@ export default function SistemaControlDonaciones() {
 
       {/* Navbar */}
       <nav className="bg-white/60 backdrop-blur-xl border-b border-gray-200/50 sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between">
           <div className="flex items-center gap-4">
             <div className="relative w-12 h-12 p-1 bg-white rounded-2xl shadow-sm border border-gray-100">
               <Image src="/LOGO.png" alt="Fundamiga Logo" fill className="object-contain p-1" priority />
@@ -55,7 +55,7 @@ export default function SistemaControlDonaciones() {
       </nav>
 
       {/* CONTENIDO PRINCIPAL */}
-      <main className="max-w-7xl mx-auto px-6 py-10 relative">
+      <main className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 relative">
 
         {/* Título y Selectores de Tabs */}
         <div className="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
@@ -92,7 +92,7 @@ export default function SistemaControlDonaciones() {
 
         {/* RENDERIZADO DEL MÓDULO */}
         <div className="flex justify-center items-start min-h-[70vh]">
-          <div className="w-full max-w-5xl">
+          <div className="w-full">
             {tabActiva === 'liquidacion' ? (
                <LiquidacionPersonal />
             ) : tabActiva === 'arl' ? (
